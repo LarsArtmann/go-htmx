@@ -1,0 +1,1583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Title</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS LIGHT — Editorial template
+         Design language: form follows function. Primary colors on warm paper.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        /* --- Primitive palette (Bauhaus Light) --- */
+        --color-paper: #f4f4f0;
+        --color-paper-2: #ffffff;
+        --color-paper-3: #e8e8e2;
+        --color-ink: #111111;
+        --color-red: #e63946;
+        --color-blue: #1d3557;
+        --color-yellow: #f4d35e;
+        --color-hairline: rgba(17, 17, 17, 0.14);
+        --color-hairline-strong: rgba(17, 17, 17, 0.3);
+
+        /* --- Semantic layer (shared vocabulary with dark template) --- */
+        --surface: var(--color-paper);
+        --surface-raised: var(--color-paper-2);
+        --surface-sunken: var(--color-paper-3);
+        --text: var(--color-ink);
+        --text-muted: rgba(17, 17, 17, 0.72);
+        --text-faint: rgba(17, 17, 17, 0.5);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-red);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber: var(--warning);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 22%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 12%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 12%, transparent);
+
+        /* --- Shape --- */
+        --radius: 0px;
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--surface);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--text);
+      }
+      .sidebar a {
+        font-size: 0.86rem;
+        color: var(--text);
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-left: 4px solid transparent;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        color: var(--accent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+        line-height: 1.05;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 3px solid var(--text);
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 1rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid var(--text);
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin-bottom: 0.9rem;
+      }
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0 0 1rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.6rem;
+        background: var(--surface-sunken);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .tag.amber {
+        background: var(--warning);
+        border-color: var(--warning);
+        color: var(--text);
+      }
+      .tag.teal {
+        background: var(--solution);
+        border-color: var(--solution);
+        color: var(--surface);
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 90px;
+        margin-bottom: 1.2rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        right: 180px;
+        width: 64px;
+        height: 64px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 26px;
+        right: 90px;
+        width: 56px;
+        height: 56px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-bottom: 56px solid var(--warning);
+      }
+      .hero-shapes .bar {
+        position: absolute;
+        bottom: 0;
+        right: 230px;
+        width: 100px;
+        height: 14px;
+        background: var(--text);
+      }
+
+      /* --- Scorecard / stat cards --- */
+      .scorecard,
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0;
+        margin: 1.5rem 0 2rem;
+        border: 3px solid var(--text);
+      }
+      .score-card,
+      .stat-card {
+        padding: 1.3rem 1rem;
+        text-align: center;
+        border-right: 3px solid var(--text);
+        background: var(--surface-raised);
+      }
+      .score-card:last-child,
+      .stat-card:last-child {
+        border-right: none;
+      }
+
+      .score,
+      .stat-value {
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .score-card .label,
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-top: 0.5rem;
+      }
+      /* Semantic state classes — no nth-child decoration, no !important */
+      .score-good,
+      .stat-good {
+        background: var(--solution);
+        color: var(--surface);
+      }
+      .score-warn,
+      .stat-warn {
+        background: var(--warning);
+        color: var(--text);
+      }
+      .score-bad,
+      .stat-bad {
+        background: var(--problem);
+        color: var(--surface);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+      }
+      .card-warning {
+        border-left-color: var(--warning);
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+      }
+      .issue-important {
+        border-left-color: var(--warning);
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.22rem 0.6rem;
+        margin-bottom: 0.6rem;
+        color: var(--surface);
+      }
+      .severity-critical {
+        background: var(--problem);
+      }
+      .severity-important {
+        background: var(--warning);
+        color: var(--text);
+      }
+      .severity-nice {
+        background: var(--solution);
+      }
+
+      /* --- Inline badges --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        border: 1px solid var(--text);
+        color: var(--text);
+      }
+      .badge-critical {
+        background: var(--problem);
+        color: var(--surface);
+      }
+      .badge-high {
+        background: var(--warning);
+      }
+      .badge-medium {
+        background: var(--surface-sunken);
+      }
+      .badge-low {
+        background: var(--surface-raised);
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        background: var(--solution);
+        color: var(--surface);
+      }
+
+      /* --- Callouts --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--border-strong);
+        border-left: 4px solid var(--border-strong);
+        background: var(--surface-sunken);
+        font-size: 0.92rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-teal,
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 10%,
+          var(--surface-raised)
+        );
+      }
+      .callout-amber,
+      .callout-warning {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 18%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Strengths --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.9rem;
+        padding: 0.75rem 0;
+        border-bottom: 2px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        color: var(--solution);
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.92rem;
+        border: 2px solid var(--text);
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--text);
+        color: var(--surface);
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-right: 1px solid var(--border-strong);
+      }
+      th:last-child {
+        border-right: none;
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      td:last-child {
+        border-right: none;
+      }
+      tr:nth-child(even) td {
+        background: var(--surface-sunken);
+      }
+      table.compare td.yes {
+        color: var(--solution);
+        font-weight: 700;
+      }
+      table.compare td.no {
+        color: var(--problem);
+        font-weight: 700;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--text);
+        color: var(--surface);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+        border: 2px solid var(--text);
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--warning);
+      }
+      .tok-type {
+        color: var(--warning);
+      }
+      .tok-string {
+        color: #95e1d3;
+      }
+      .tok-comment {
+        color: rgba(244, 244, 240, 0.45);
+        font-style: italic;
+      }
+      .tok-func {
+        color: #6eb5ff;
+      }
+      .tok-number {
+        color: var(--warning);
+      }
+      .tok-generic {
+        color: var(--problem);
+      }
+      .tok-builtin {
+        color: #6eb5ff;
+      }
+      .tok-punct {
+        color: rgba(244, 244, 240, 0.7);
+      }
+      .tok-attr {
+        color: var(--warning);
+      }
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 2px solid var(--text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--surface-sunken);
+        border: 1px solid var(--text);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--surface);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--surface);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--surface);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc h3 {
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1.1rem;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        font-size: 1.8rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content h4 {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+        color: var(--surface);
+      }
+      .compare-before {
+        background: var(--problem);
+      }
+      .compare-after {
+        background: var(--solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 3px solid var(--text);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive --- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .scorecard,
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-right: none;
+        }
+        .score-card:nth-child(1),
+        .stat-card:nth-child(1),
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-bottom: 3px solid var(--text);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+        .hero-shapes {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports) -->
+    <div class="top-bar">
+      <span>ARCHITECTURE DEEPENING</span>
+      <span>2026-12-03</span>
+      <span>FLEET REVIEW &middot; 38 REPOS</span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav>
+          <div class="label">Candidates</div>
+          <a href="#recommendation">Top recommendation</a>
+          <a href="#c1">01 Protocol vocabulary</a>
+          <a href="#c2">02 Render seam</a>
+          <a href="#c3">03 Error contract</a>
+          <a href="#c4">04 Runtime and extensions</a>
+          <a href="#c5">05 Page head</a>
+          <a href="#c6">06 URL list state</a>
+          <a href="#c7">07 Test kit</a>
+          <a href="#c8">08 SSE live regions</a>
+          <a href="#left-out">Not go-htmx's job</a>
+          <a href="#scope">Scope and evidence</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="hero">
+          <div class="eyebrow">ARCHITECTURE DEEPENING &middot; 2026-12-03</div>
+          <h1>Deepening candidates: go-htmx</h1>
+          <p class="subtitle">
+            Scanned 34 templ apps (every <code>app</code>-tagged project with
+            <code>.templ</code> files) plus <code>templ-components</code>,
+            <code>cqrs-htmx</code>, <code>go-appkit</code> and
+            <code>go-service-template</code> at HEAD. The repo under review is
+            empty, so every card is a module that already exists somewhere
+            else, duplicated across callers.
+          </p>
+          <div class="meta">
+            <span class="tag amber">Scope: HTMX + templ seams</span>
+            <span class="tag">HEAD 2026-12-03</span>
+            <span class="tag teal">Verdict: deepen one, stop</span>
+          </div>
+        </header>
+
+        <section class="scorecard" aria-label="Scorecard">
+          <div class="score-card">
+            <div class="score">38</div>
+            <div class="label">Repos scanned</div>
+          </div>
+          <div class="score-card">
+            <div class="score">8</div>
+            <div class="label">Candidates</div>
+          </div>
+          <div class="score-card score-bad">
+            <div class="score">4</div>
+            <div class="label">Strong</div>
+          </div>
+          <div class="score-card score-warn">
+            <div class="score">8</div>
+            <div class="label">htmx versions in play</div>
+          </div>
+        </section>
+
+        <section id="legend">
+          <h2><span class="num">&#9670;</span>Legend</h2>
+          <div class="grid-2">
+            <div class="diagram">
+              <span class="node">module</span>
+              <span class="arrow">&rarr;</span>
+              <span class="node-core">deep module</span>
+            </div>
+            <div class="diagram">
+              <span class="node-problem">duplicated knowledge</span>
+              <span class="arrow">&rarr;</span>
+              <span class="node-good">module that stays put</span>
+            </div>
+          </div>
+          <p>
+            Solid box = module. Accent box = the deep module that owns the
+            seam. Red box = knowledge that leaks across callers today. Blue box
+            = an existing module that stays where it is. Arrow = a caller.
+          </p>
+        </section>
+
+        <section id="recommendation">
+          <h2><span class="num">00</span>Top recommendation</h2>
+          <div class="callout callout-teal">
+            <strong>Free the HTMX protocol vocabulary (card 01)</strong>
+            The deep module already exists and is verified self-contained; only
+            its module closure keeps 10 apps re-implementing it. Cards 02, 03
+            and 05 all build on this seam, so it goes first. Card 04 rides in
+            the same cut because its handlers import the protocol package.
+          </div>
+        </section>
+
+        <section id="c1">
+          <h2><span class="num">01</span>Candidate &middot; Protocol vocabulary</h2>
+          <article class="card">
+            <h3>Free the HTMX protocol vocabulary into one module</h3>
+            <p>
+              <span class="badge badge-critical">Strong</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              cqrs-htmx/htmx/htmx.go:11-204 &middot;
+              templ-components/htmx/helpers.templ:6 &middot;
+              templ-components/utils/wire/handler.go:9,81 &middot;
+              standard-bug-tracking-schema/internal/webapp/handlers/htmx_response.go:16-275
+              &middot; 10 apps with a hand-rolled IsHTMXRequest
+            </div>
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; four spellings</div>
+              <div class="compare-after">After &middot; one vocabulary</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <span class="node-core">htmx pkg (inside the CQRS closure)</span>
+                <span class="node-problem">SwapStyle</span>
+                <span class="node-problem">PatchMode</span>
+                <span class="node-problem">sbts SwapStrategy</span>
+                <span class="node-problem">10&times; IsHTMXRequest</span>
+              </div>
+              <div class="diagram">
+                <span class="node-core">protocol module</span>
+                <span class="arrow">&rarr;</span>
+                <span class="node">cqrs-htmx</span>
+                <span class="node">templ-components</span>
+                <span class="node">apps</span>
+              </div>
+            </div>
+            <p>
+              <strong>Problem.</strong> The protocol module is deep but
+              unreachable: it sits inside the CQRS closure, so each app
+              re-implements the slice it needs and the swap enum has four
+              definitions.
+            </p>
+            <p>
+              <strong>Solution.</strong> The existing package becomes the
+              root of go-htmx, imported directly by cqrs-htmx,
+              templ-components and apps.
+            </p>
+            <ul>
+              <li>One swap enum, not four</li>
+              <li>Locality: header names in one module</li>
+              <li>Leverage: nine runtimes already mounted</li>
+              <li>Deletes dnsblockd's local re-implementation</li>
+              <li>Unblocks cards 02, 03, 05</li>
+            </ul>
+            <div class="callout callout-amber">
+              <strong>ADR-0062 revisited (cqrs-htmx)</strong>
+              "No new alias file, ever. A move ships with repointed consumers,
+              not a shim", and "v5 is the only cut". The move rides the v5
+              window. docs/modularization/PROPOSAL.md:154 already names
+              "extracting htmx as a standalone library" as the revisit trigger.
+            </div>
+          </article>
+        </section>
+
+        <section id="c2">
+          <h2><span class="num">02</span>Candidate &middot; Render seam</h2>
+          <article class="card">
+            <h3>Give "render this templ template" one seam</h3>
+            <p>
+              <span class="badge badge-critical">Strong</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              26 apps &middot; GmbH/server/web/routes.go:90 &middot;
+              crm/internal/httpapi/helpers.go:82 &middot;
+              pbx-lens/internal/web/render.go:23 &middot;
+              darknet-monitor/internal/dashboard/dashboard.go:492 &middot;
+              desire-secrets/internal/handlers/shared_utils.go:300 &middot;
+              cqrs-htmx/partial.go:28,55
+            </div>
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th>Concern</th>
+                  <th>Today</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Render failure</td>
+                  <td class="no">7 behaviours: leak, log, buffer, error page, ignore, delegate, library</td>
+                  <td class="yes">One declared behaviour</td>
+                </tr>
+                <tr>
+                  <td>Page or fragment</td>
+                  <td class="no">Re-derived per app: inline branch, three-way, hx-select, partial routes</td>
+                  <td class="yes">One decision at the seam</td>
+                </tr>
+                <tr>
+                  <td>Out-of-band envelope</td>
+                  <td class="no">Two envelopes, opposite defaults</td>
+                  <td class="yes">One envelope</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              <strong>Problem.</strong> Writing a templ template to a response
+              is a shallow module in 26 apps: the interface is one call, the
+              implementation encodes seven different failure semantics.
+            </p>
+            <p>
+              <strong>Solution.</strong> One render module owns status, content
+              type, error mapping, the page-or-fragment branch and the
+              out-of-band envelope.
+            </p>
+            <ul>
+              <li>Tests hit one interface</li>
+              <li>Failure semantics live in one place</li>
+              <li>Fragments stop leaking scripts</li>
+              <li>OOB defaults stop diverging</li>
+              <li>templ stays an optional submodule</li>
+            </ul>
+            <div class="callout callout-amber">
+              <strong>ADR-0068 amendment 3 and ADR-0001 (cqrs-htmx)</strong>
+              The render family is parked "until the v5 breaking window, when
+              the WHOLE render family can move to one package"; ADR-0001 keeps
+              templ out of the cqrs-htmx root. go-htmx is a candidate for that
+              one package, with the templ bridge as a submodule.
+            </div>
+          </article>
+        </section>
+
+        <section id="c3">
+          <h2><span class="num">03</span>Candidate &middot; Error contract</h2>
+          <article class="card">
+            <h3>Write the HTMX error contract once</h3>
+            <p>
+              <span class="badge badge-critical">Strong</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              audiblesync/internal/web/handlers.go:248-251 &middot;
+              testing/internal/handlers/web_handler.go:286-288 &middot;
+              webphone/internal/web/views/layout.templ:424 &middot;
+              file-and-image-renamer/healthd/handlers_deadletter.go:57 &middot;
+              standard-bug-tracking-schema/internal/webapp/templates/htmx_error_handling.templ:255
+              &middot; templ-components/htmx/error_handling.templ:50 &middot;
+              cqrs-htmx/httperr/errors.go:488
+            </div>
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Today</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>What does a 4xx swap to?</td>
+                  <td class="no">8 app-specific laws, each in its own AGENTS.md</td>
+                  <td class="yes">One contract</td>
+                </tr>
+                <tr>
+                  <td>Who hears htmx:responseError?</td>
+                  <td class="no">11 hand-written listeners, 1 shared</td>
+                  <td class="yes">One shared listener</td>
+                </tr>
+                <tr>
+                  <td>Toast event and payload</td>
+                  <td class="no">4 event names, 2 payload shapes</td>
+                  <td class="yes">One vocabulary</td>
+                </tr>
+                <tr>
+                  <td>Error modules</td>
+                  <td class="no">templ-components/errorpage and go-appkit/errorpages carry no Hx-* branch</td>
+                  <td class="yes">Branch through the protocol module</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              <strong>Problem.</strong> htmx discards error-status bodies;
+              that law is rediscovered in eight apps while three error modules
+              each own a slice of the answer.
+            </p>
+            <p>
+              <strong>Solution.</strong> One module owns the server side
+              (status, retarget, reswap, body) and the client listener that
+              consumes it.
+            </p>
+            <ul>
+              <li>Locality: the law in one module</li>
+              <li>Leverage: 11 listeners become one</li>
+              <li>Tests assert one contract</li>
+              <li>Error pages gain an HTMX branch</li>
+            </ul>
+          </article>
+        </section>
+
+        <section id="c4">
+          <h2><span class="num">04</span>Candidate &middot; Runtime and extensions</h2>
+          <article class="card">
+            <h3>Serve the runtime and extensions from one place</h3>
+            <p>
+              <span class="badge badge-critical">Strong</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              12 app-vendored htmx.min.js files &middot; 3 CDN pins &middot;
+              cqrs-htmx/htmx/embed.go:6, embed4.go:9, extensions.go:55-56
+              &middot; templ-components/layout/static/htmx.min.js &middot;
+              journal/internal/server/assets/sse.min.js
+            </div>
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; 8 versions</div>
+              <div class="compare-after">After &middot; one bundle</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <span class="node-problem">1.9.10</span>
+                <span class="node-problem">1.9.12</span>
+                <span class="node-problem">2.0.3</span>
+                <span class="node-problem">2.0.4</span>
+                <span class="node-problem">2.0.7</span>
+                <span class="node-problem">2.0.10</span>
+                <span class="node-problem">2.0.11 &times;2</span>
+                <span class="node-problem">4.0.1</span>
+                <span class="node-problem">sse ext &times;3</span>
+              </div>
+              <div class="diagram">
+                <span class="node-core">runtime + sse + idiomorph</span>
+                <span class="arrow">&rarr;</span>
+                <span class="node">12 apps</span>
+                <span class="node">2 libraries</span>
+              </div>
+            </div>
+            <p>
+              <strong>Problem.</strong> Eight runtime versions and three copies
+              of the sse extension ship from twelve app directories and two
+              libraries, each with its own pin test.
+            </p>
+            <p>
+              <strong>Solution.</strong> One embedded-bundle module with one
+              version pin and one upstream watcher, the way
+              <code>go-datastar/static</code> ships the DataStar client.
+            </p>
+            <ul>
+              <li>One pin, one upgrade</li>
+              <li>Leverage: nine mounts already exist</li>
+              <li>Supply-chain gates stop multiplying</li>
+              <li>Renovate gets one target</li>
+              <li>htmx 4.0.1 gets a real consumer</li>
+            </ul>
+            <div class="callout callout-amber">
+              <strong>ROADMAP f26 revisited (cqrs-htmx)</strong>
+              An "asset-only install path" waits for "a concrete adopter
+              blocked by closure size". dnsblockd/internal/server/admin/admin.go:120-125
+              is that adopter. templ-components ADR-0034 and ADR-0040 keep the
+              layout's copy in place until a trigger fires.
+            </div>
+          </article>
+        </section>
+
+        <section id="c5">
+          <h2><span class="num">05</span>Candidate &middot; Page head</h2>
+          <article class="card">
+            <h3>Own the head that makes htmx behave</h3>
+            <p>
+              <span class="badge badge-high">Worth exploring</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              nsfw-classifier/internal/server/views/htmx_config.go:15 &middot;
+              ChastityAPI/internal/dashboard/templ/layout.templ:92 &middot;
+              journal/internal/server/layout.templ:40 &middot;
+              webphone/internal/web/views/layout.templ:424 &middot;
+              summit-planner/internal/web/views/layout.templ:49 &middot;
+              standard-bug-tracking-schema/internal/webapp/templates/layout.templ:49
+            </div>
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th>Concern</th>
+                  <th>Today</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>htmx-config meta</td>
+                  <td class="no">Hand-built in 5 apps</td>
+                  <td class="yes">One template</td>
+                </tr>
+                <tr>
+                  <td>Meta before script</td>
+                  <td class="no">Pinned by one app's contract test</td>
+                  <td class="yes">Invariant of the template</td>
+                </tr>
+                <tr>
+                  <td>CSP indicator styles</td>
+                  <td class="no">Rediscovered in 3 apps</td>
+                  <td class="yes">Config default</td>
+                </tr>
+                <tr>
+                  <td>CSRF header for htmx</td>
+                  <td class="no">3 mechanisms, 2 header spellings</td>
+                  <td class="yes">One mechanism over httputil</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              <strong>Problem.</strong> The head that makes htmx work under a
+              strict CSP is assembled per app; two ordering invariants are
+              pinned only by app tests.
+            </p>
+            <p>
+              <strong>Solution.</strong> One head module emits config, CSRF
+              injection and the script tag in the right order.
+            </p>
+            <ul>
+              <li>Ordering invariant moves into the module</li>
+              <li>CSP conflict solved once</li>
+              <li>templ-components/layout stops guessing</li>
+              <li>CSRF spelling converges</li>
+            </ul>
+            <div class="callout callout-amber">
+              <strong>ADR-0053 (cqrs-htmx)</strong>
+              dashboardui hand-rolls its shell because "Base auto-injects CDN
+              htmx". The head must be opt-in.
+            </div>
+          </article>
+        </section>
+
+        <section id="c6">
+          <h2><span class="num">06</span>Candidate &middot; URL list state</h2>
+          <article class="card">
+            <h3>Give filter, sort and page state one value</h3>
+            <p>
+              <span class="badge badge-high">Worth exploring</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              14 apps &middot; overview/internal/server/view.go:625-1074 &middot;
+              nsfw-classifier/internal/server/views/history_query.templ:22 &middot;
+              crm/internal/httpapi/pagination.go:17-73 &middot;
+              file-and-image-renamer/healthd/views/filters.go:17-183 &middot;
+              dnsblockd/internal/pagination/pagination.go:107
+            </div>
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; unowned middle</div>
+              <div class="compare-after">After &middot; one value</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <span class="node-good">wire.Action</span>
+                <span class="node-problem">14&times; URL builders</span>
+                <span class="node-good">cqrs-htmx QuerySet</span>
+              </div>
+              <div class="diagram">
+                <span class="node-good">wire.Action</span>
+                <span class="arrow">&rarr;</span>
+                <span class="node-core">list state</span>
+                <span class="arrow">&rarr;</span>
+                <span class="node-good">QuerySet</span>
+              </div>
+            </div>
+            <p>
+              <strong>Problem.</strong> The attribute builder renders
+              <code>hx-get</code> and the loader reads the query, but the state
+              between them is hand-rolled in 14 apps.
+            </p>
+            <p>
+              <strong>Solution.</strong> One state value produces the href, the
+              <code>hx-vals</code> and the <code>hx-push-url</code> form of the
+              same list.
+            </p>
+            <ul>
+              <li>Leverage: 14 builders become one</li>
+              <li>Filters survive pagination</li>
+              <li>Plain links and hx-get agree</li>
+              <li>hx-push-url stops drifting</li>
+            </ul>
+            <div class="callout callout-amber">
+              <strong>Shape is contested</strong>
+              cqrs-htmx QuerySet (ADR-0068) and a small URL value cover
+              different halves. Decide in the design round, not here.
+            </div>
+          </article>
+        </section>
+
+        <section id="c7">
+          <h2><span class="num">07</span>Candidate &middot; Test kit</h2>
+          <article class="card">
+            <h3>Ship one test kit for HTMX handlers</h3>
+            <p>
+              <span class="badge badge-high">Worth exploring</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              crm/internal/httpapi/library_contract_test.go:18 &middot;
+              webphone/internal/web/views/panels_test.go:29 &middot;
+              PapDashboard/internal/templates/services_render_test.go:229 &middot;
+              dnsblockd/internal/server/sidebar_test.go:15 &middot;
+              overview/internal/server/e2e_filters_test.go:277 &middot;
+              templ-components/utils/test_helpers.go:27-104
+            </div>
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th>Need</th>
+                  <th>Today</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Render to string</td>
+                  <td class="no">12 private copies; exported one unused</td>
+                  <td class="yes">One helper</td>
+                </tr>
+                <tr>
+                  <td>HTMX request factory</td>
+                  <td class="no">Hand-written in 11 apps</td>
+                  <td class="yes">One factory</td>
+                </tr>
+                <tr>
+                  <td>Header assertions</td>
+                  <td class="no">Per-app gomega and strings.Contains</td>
+                  <td class="yes">One assertion set</td>
+                </tr>
+                <tr>
+                  <td>URL drift</td>
+                  <td class="no">One app wrote a guard after a production bug</td>
+                  <td class="yes">Guard in the kit</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              <strong>Problem.</strong> Every app re-creates the same three
+              test helpers; the fleet's exported ones sit unused in
+              templ-components/utils.
+            </p>
+            <p>
+              <strong>Solution.</strong> One test module in the spirit of
+              <code>go-datastar/datastartest</code>.
+            </p>
+            <ul>
+              <li>Leverage: 12 copies become one</li>
+              <li>Interface is the test surface</li>
+              <li>Catches URL drift before production</li>
+            </ul>
+          </article>
+        </section>
+
+        <section id="c8">
+          <h2><span class="num">08</span>Candidate &middot; SSE live regions</h2>
+          <article class="card">
+            <h3>Leave SSE loops to go-sse and realtime</h3>
+            <p>
+              <span class="badge badge-low">Speculative</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              12 apps write text/event-stream &middot; 5 without go-sse &middot;
+              standard-bug-tracking-schema/internal/webapp/templates/export_progress.templ:16
+              &middot; overview/internal/server/project_card.templ:13 &middot;
+              go-appkit/realtime/handler.go:79
+            </div>
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; three stacks</div>
+              <div class="compare-after">After &middot; adopt, do not deepen</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <span class="node-problem">hx-ext sse</span>
+                <span class="node-problem">vanilla EventSource</span>
+                <span class="node-problem">12 hand-rolled loops</span>
+              </div>
+              <div class="diagram">
+                <span class="node-good">go-sse</span>
+                <span class="node-good">appkit realtime</span>
+                <span class="arrow">&larr;</span>
+                <span class="node">sse ext bytes (card 04)</span>
+              </div>
+            </div>
+            <p>
+              <strong>Problem.</strong> The same live-region loop is written per
+              app, but the transport already has two deep homes.
+            </p>
+            <p>
+              <strong>Solution.</strong> Nothing new here: go-htmx ships the
+              extension bytes (card 04) and apps adopt go-sse or realtime.
+            </p>
+            <ul>
+              <li>No third SSE stack</li>
+              <li>Extension bytes stop re-vendoring</li>
+            </ul>
+          </article>
+        </section>
+
+        <section id="left-out">
+          <h2><span class="num">09</span>Not go-htmx's job</h2>
+          <p>
+            Real duplication, wrong home. Listed so the scope line holds.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Abstraction</th>
+                  <th>Evidence</th>
+                  <th>Owner</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Markup for HTMX: loading, polled, confirm, OOB wrapper</td>
+                  <td>templ-components/htmx, imported by 26 repo directories</td>
+                  <td>templ-components (ADR-0034, ADR-0040)</td>
+                </tr>
+                <tr>
+                  <td>hx-* attribute builder</td>
+                  <td>utils/wire/wire.go:143-287; apps hand-roll attribute maps</td>
+                  <td>templ-components/utils/wire (ADR-0036, ADR-0038)</td>
+                </tr>
+                <tr>
+                  <td>Page shell</td>
+                  <td>12 hand-rolled layouts; cqrs-htmx ADR-0053</td>
+                  <td>templ-components/layout</td>
+                </tr>
+                <tr>
+                  <td>CSP nonce bridge</td>
+                  <td>11 app copies (crm/internal/httpapi/csp.go:19 names its source), 3 context keys</td>
+                  <td>httputil with templ-components</td>
+                </tr>
+                <tr>
+                  <td>CSRF middleware</td>
+                  <td>9 apps hand-roll it; httputil already exports it</td>
+                  <td>httputil</td>
+                </tr>
+                <tr>
+                  <td>SSE transport</td>
+                  <td>12 apps write text/event-stream</td>
+                  <td>go-sse, go-appkit/realtime</td>
+                </tr>
+                <tr>
+                  <td>Form binding and validation</td>
+                  <td>httpx.ResultHandlerWithValidation is JSON-only</td>
+                  <td>go-appkit/httpx, templ-components/forms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="scope">
+          <h2><span class="num">10</span>Scope and evidence</h2>
+          <p>
+            <strong>Looked at:</strong> every <code>app</code>-tagged project
+            with <code>.templ</code> files (34; the four <code>crm-stage-*</code>
+            worktrees are byte-identical for the reusable layer) plus the four
+            named libraries. 13 read-only scanner passes returned
+            <code>file:line</code> inventories; every count on this page was
+            re-run by grep over the working trees.
+          </p>
+          <p>
+            <strong>Not looked at:</strong> the 17 templ-using repos outside
+            the <code>app</code> tag (InboxClean, browser-history, DiscordSync
+            and 14 others) and the cqrs-htmx product modules beyond their
+            HTMX-facing helpers. The six smallest apps got the lead's greps
+            only when this brief was written.
+          </p>
+          <div class="callout callout-amber">
+            <strong>Evidence</strong>
+            Every location, version string and quoted decision:
+            <a href="2026-12-03_htmx-fleet-evidence.md">2026-12-03_htmx-fleet-evidence.md</a>.
+          </div>
+        </section>
+
+        <footer class="footer">
+          <p>
+            Generated 2026-12-03 &middot; Reviewed against HEAD of 38 repos
+            &middot; All counts re-verified by grep; interfaces are not
+            designed here
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        var nav = document.querySelector("[data-nav]");
+        if (!nav) return;
+        var links = nav.querySelectorAll('a[href^="#"]');
+        var ids = Array.from(links).map(function (l) {
+          return l.getAttribute("href").slice(1);
+        });
+        var sections = ids
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+        if (!sections.length) return;
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                links.forEach(function (link) {
+                  link.classList.toggle(
+                    "active",
+                    link.getAttribute("href") === "#" + entry.target.id,
+                  );
+                });
+              }
+            });
+          },
+          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+        );
+        sections.forEach(function (s) {
+          observer.observe(s);
+        });
+      })();
+    </script>
+  </body>
+</html>

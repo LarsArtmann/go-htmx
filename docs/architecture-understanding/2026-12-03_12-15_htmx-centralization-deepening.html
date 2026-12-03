@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Report Title</title>
+    <title>Deepening candidates: go-htmx (2026-12-03)</title>
     <style>
       /* =========================================================================
          BAUHAUS LIGHT — Editorial template
@@ -967,7 +967,7 @@
               templ-components/htmx/helpers.templ:6 &middot;
               templ-components/utils/wire/handler.go:9,81 &middot;
               standard-bug-tracking-schema/internal/webapp/handlers/htmx_response.go:16-275
-              &middot; 10 apps with a hand-rolled IsHTMXRequest
+              &middot; 10 apps read Hx-Request by hand
             </div>
             <div class="compare-header">
               <div class="compare-before">Before &middot; four spellings</div>
@@ -979,7 +979,7 @@
                 <span class="node-problem">SwapStyle</span>
                 <span class="node-problem">PatchMode</span>
                 <span class="node-problem">sbts SwapStrategy</span>
-                <span class="node-problem">10&times; IsHTMXRequest</span>
+                <span class="node-problem">10&times; hand-rolled request checks</span>
               </div>
               <div class="diagram">
                 <span class="node-core">protocol module</span>
@@ -1119,7 +1119,7 @@
                 </tr>
                 <tr>
                   <td>Who hears htmx:responseError?</td>
-                  <td class="no">11 hand-written listeners, 1 shared</td>
+                  <td class="no">10 hand-written listeners, 1 shared</td>
                   <td class="yes">One shared listener</td>
                 </tr>
                 <tr>
@@ -1146,7 +1146,7 @@
             </p>
             <ul>
               <li>Locality: the law in one module</li>
-              <li>Leverage: 11 listeners become one</li>
+              <li>Leverage: 10 listeners become one</li>
               <li>Tests assert one contract</li>
               <li>Error pages gain an HTMX branch</li>
             </ul>
@@ -1371,7 +1371,7 @@
               <tbody>
                 <tr>
                   <td>Render to string</td>
-                  <td class="no">12 private copies; exported one unused</td>
+                  <td class="no">12 private copies; exported helper used by 1 app</td>
                   <td class="yes">One helper</td>
                 </tr>
                 <tr>
@@ -1471,7 +1471,7 @@
               <tbody>
                 <tr>
                   <td>Markup for HTMX: loading, polled, confirm, OOB wrapper</td>
-                  <td>templ-components/htmx, imported by 26 repo directories</td>
+                  <td>templ-components/htmx, imported from 25 other repo directories</td>
                   <td>templ-components (ADR-0034, ADR-0040)</td>
                 </tr>
                 <tr>
@@ -1481,7 +1481,7 @@
                 </tr>
                 <tr>
                   <td>Page shell</td>
-                  <td>12 hand-rolled layouts; cqrs-htmx ADR-0053</td>
+                  <td>21 apps define a page-shell template; cqrs-htmx ADR-0053</td>
                   <td>templ-components/layout</td>
                 </tr>
                 <tr>
@@ -1491,7 +1491,7 @@
                 </tr>
                 <tr>
                   <td>CSRF middleware</td>
-                  <td>9 apps hand-roll it; httputil already exports it</td>
+                  <td>10 apps define CSRF middleware; httputil already exports it</td>
                   <td>httputil</td>
                 </tr>
                 <tr>

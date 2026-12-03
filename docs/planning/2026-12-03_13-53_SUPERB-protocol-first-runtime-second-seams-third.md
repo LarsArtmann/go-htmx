@@ -423,7 +423,7 @@ effort in §4; no step exceeds 12 minutes.
 ```mermaid
 flowchart TD
     S([Start: README, evidence ledger and brief on master]) --> W0
-    subgraph W0["Wave 0 — foundation and the design gate, value to 15"]
+    subgraph W0["Wave 0 — foundation and the design gate, value 17 of 100"]
         T01["T01 STACK.md"]
         T02["T02 skeleton: go.work, three go.mod, boundary test"]
         T03["T03 BuildFlow, flake.nix, CI workflows"]
@@ -435,7 +435,7 @@ flowchart TD
     W0 --> G0{"STACK.md drift check 0? nix flake check green? design answers recorded?"}
     G0 -- "no" --> T03
     G0 -- "yes" --> W1
-    subgraph W1["Wave 1 — the protocol module, value to 53"]
+    subgraph W1["Wave 1 — the protocol module, value 41 of 100"]
         T05["T05 port htmx.go verbatim"]
         T06["T06 Response, one redirect guard, trigger merge"]
         T07["T07 asset handlers, ScriptTagVersioned"]
@@ -451,7 +451,7 @@ flowchart TD
     W1 --> G1{"v0.1.0 resolves on the proxy? scratch consumer builds?"}
     G1 -- "no" --> T09
     G1 -- "yes" --> W2
-    subgraph W2["Wave 2 — the seams, value to 66"]
+    subgraph W2["Wave 2 — the seams, value 25 of 100"]
         T11["T11 render seam: page or fragment, OOB"]
         T12["T12 error contract, server half"]
         T13["T13 htmxtest, release v0.2.0"]
@@ -460,7 +460,7 @@ flowchart TD
     W2 --> G2{"dogfood E2E green? three modules resolve at v0.2.0?"}
     G2 -- "no" --> T13
     G2 -- "yes" --> W3
-    subgraph W3["Wave 3 — adoption proofs, value to 82"]
+    subgraph W3["Wave 3 — adoption proofs, value 10 of 100"]
         T14["T14 dnsblockd on go-htmx"]
         T15["T15 sbts stranded builder deleted"]
         T16["T16 cqrs-htmx frozen + parity test"]
@@ -468,7 +468,7 @@ flowchart TD
     W3 --> G3{"dnsblockd race tests and nix flake check green? parity green?"}
     G3 -- "no" --> T14
     G3 -- "yes" --> W4
-    subgraph W4["Wave 4 — memory, watchers, verification, value to 100"]
+    subgraph W4["Wave 4 — memory, watchers, verification, value 7 of 100"]
         T17["T17 ADRs and glossary"]
         T21["T21 Renovate manager for the embedded runtime"]
         T19["T19 meta registration and fleet pointers"]

@@ -1393,8 +1393,8 @@
             </table>
             <p>
               <strong>Problem.</strong> Every app re-creates the same three
-              test helpers; the fleet's exported ones sit unused in
-              templ-components/utils.
+              test helpers; templ-components exports them, and one app uses
+              them.
             </p>
             <p>
               <strong>Solution.</strong> One test module in the spirit of

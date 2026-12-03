@@ -39,7 +39,7 @@ sources, excluding `vendor/`, `node_modules/`, `testdata/`.
 | 1 | App defines a render helper that takes `templ.Component` | 21 | `media-atlas`, `nsfw-classifier`, `Rolls-Royce-mtuGoHelpCenter-golang`, `go-taskqueue`, `audiblesync`, `dynamic-markdown-site`, `CV`, `PapDashboard`, `GmbH`, `dnsblockd`, `desire-secrets`, `ChastityAPI`, `journal`, `crm`, `webphone`, `crush-daily`, `summit-planner`, `pbx-lens`, `accountability-system`, `darknet-monitor`, `Cyberdom`; five more under another type (`testing`, `overview`, `storbi`, `Kernovia`, `standard-bug-tracking-schema`) |
 | 2 | App reads `Hx-Request` by hand in Go | 10 | `standard-bug-tracking-schema`, `Rolls-Royce-mtuGoHelpCenter-golang`, `testing`, `desire-secrets`, `ChastityAPI`, `webphone`, `storbi`, `crush-daily`, `pbx-lens`, `accountability-system` |
 | 3 | App writes an `HX-*` response header by hand | 8 | `standard-bug-tracking-schema`, `audiblesync`, `dnsblockd`, `testing`, `desire-secrets`, `ChastityAPI`, `webphone`, `storbi` |
-| 4 | App ships its own `htmx:responseError` listener | 11 | `standard-bug-tracking-schema`, `Rolls-Royce-mtuGoHelpCenter-golang`, `CV`, `PapDashboard`, `testing`, `overview`, `desire-secrets`, `ChastityAPI`, `webphone`, `ksef-sandbox` (plus `media-atlas` only inside its Go `vendor/` copy, not counted) |
+| 4 | App ships its own `htmx:responseError` listener | 10 | `standard-bug-tracking-schema`, `Rolls-Royce-mtuGoHelpCenter-golang`, `CV`, `PapDashboard`, `testing`, `overview`, `desire-secrets`, `ChastityAPI`, `webphone`, `ksef-sandbox` (`media-atlas` carries one only inside its Go `vendor/` copy, not counted) |
 | 5 | App hand-builds `<meta name="htmx-config">` | 5 | `nsfw-classifier`, `ChastityAPI`, `journal`, `webphone`, `summit-planner` |
 | 6 | App injects CSRF through `htmx:configRequest` | 5 | `standard-bug-tracking-schema`, `CV`, `testing`, `overview`, `desire-secrets` |
 | 7 | App defines its own nonce generator | 8 | `media-atlas`, `Rolls-Royce-mtuGoHelpCenter-golang`, `go-taskqueue`, `CV`, `PapDashboard`, `GmbH`, `dnsblockd`, `desire-secrets`; three more copy the bridge (`crm`, `crush-daily`, `file-and-image-renamer`) |
@@ -49,6 +49,8 @@ sources, excluding `vendor/`, `node_modules/`, `testdata/`.
 | 11 | Apps hand-writing an HTMX request factory in tests (`Header.Set("Hx-Request", "true")`) | 11 | `standard-bug-tracking-schema`, `quotaboard`, `Rolls-Royce-mtuGoHelpCenter-golang`, `audiblesync`, `dnsblockd`, `testing`, `overview`, `desire-secrets`, `KeyHolderAI`, `crush-daily`, `pbx-lens` |
 | 12 | Apps with a private test-side render helper (`renderComponent(t, c) string` and kin) | 12 | `crm`, `webphone`, `media-atlas`, `Rolls-Royce-mtuGoHelpCenter-golang`, `PapDashboard`, `ChastityAPI` (2 copies), `dnsblockd`, `nsfw-classifier`, `CV`, `standard-bug-tracking-schema`, `quotaboard` (inline, about 12 sites), `journal` |
 | 13 | Distinct htmx runtime versions in scope | 8 | 1.9.10, 1.9.12, 2.0.3, 2.0.4, 2.0.7, 2.0.10, 2.0.11, 4.0.1 |
+| 14 | Apps defining their own CSRF middleware function | 10 | `accountability-system`, `audiblesync`, `ChastityAPI`, `CV`, `desire-secrets`, `dnsblockd`, `pbx-lens`, `standard-bug-tracking-schema`, `storbi`, `testing` (some wrap httputil) |
+| 15 | Apps defining a page-shell template (`templ Layout|Base|Page|Shell`) | 21 | some wrap `templ-components/layout`, others are hand-rolled |
 
 `hx-*` attribute literals across the 34 apps' templ sources (top 10):
 `hx-target` 241, `hx-swap` 229, `hx-get` 160, `hx-post` 149, `hx-trigger` 105,
@@ -174,7 +176,7 @@ Existing neighbours: `templ-components/utils/wire` renders the attributes (`wire
 ### 4.8 C8: test kit
 
 - Private render helpers in tests: `crm/internal/httpapi/library_contract_test.go:18`, `webphone/internal/web/views/panels_test.go:29`, `media-atlas/internal/ui/ui_test.go:13`, `Rolls-Royce-mtuGoHelpCenter-golang/internal/web/handler_test.go:197`, `PapDashboard/internal/templates/services_render_test.go:229`, `ChastityAPI/internal/dashboard/golden_html_test.go:18` and `templ/registry_pins_test.go:17`, `dnsblockd/internal/server/sidebar_test.go:15`, `nsfw-classifier/internal/server/views/card_test.go:15`, `CV/internal/ui/equivalence_test.go:28`.
-- Already exported, unused: `templ-components/utils/test_helpers.go:27-104` (`Render`, `RenderAll`, `AssertContains`, `AssertContainsClass`, production package, no `testing` import) and `utils/golden/golden.go:58-77`.
+- Already exported, barely adopted: `templ-components/utils/test_helpers.go:27-104` (`Render`, `RenderAll`, `AssertContains`, `AssertContainsClass`, production package, no `testing` import) and `utils/golden/golden.go:58-77`; one app uses them (`file-and-image-renamer`, 4 test files).
 - HTMX request factories hand-written in 11 repos (count 11): e.g. `overview/internal/server/e2e_filters_test.go:277`, `desire-secrets/test/csrf_comprehensive_test.go:267`, `Rolls-Royce-mtuGoHelpCenter-golang/internal/web/htmx_test.go:21`, `quotaboard/internal/dashboard/headers_test.go:68`.
 - Header assertions: `desire-secrets/test/test_helpers.go:467` (`ExpectHTMXRedirect`), `storbi/internal/ui/forms_test.go:61`.
 - URL-drift guard written after a production bug: `KeyHolderAI/routes/templ_url_guard_test.go:20`.
@@ -188,7 +190,7 @@ Existing neighbours: `templ-components/utils/wire` renders the attributes (`wire
 ### 4.10 C10: home of the templ-side HTMX templates (verdict: stays)
 
 - `templ-components/htmx` surface: `helpers.templ:6-112`, `loading.templ:16-52`, `polled_region.templ:88`, `error_handling.templ:50`, `view_transitions.templ:12`.
-- Imported by 26 repo directories (grep of non-generated Go), heaviest: `dnsblockd` (15 files), `cqrs-htmx` (10), `Cyberdom` (5), `pbx-lens`, `crush-daily`, `overview`, `CV`, `crm` family.
+- Imported from 26 repository directories by grep of non-generated Go (25 others plus templ-components itself): heaviest: `dnsblockd` (15 files), `cqrs-htmx` (10), `Cyberdom` (5), `pbx-lens`, `crush-daily`, `overview`, `CV`, `crm` family; the count includes templ repos outside the `app` tag (InboxClean, browser-history, DiscordSync, Zlota44, plugmarket, bank-sync, bimi-lens, index).
 - Pulled in transitively and never used: `templ-components/display/card.templ:6` imports `htmx` for `SwapStyle`, so `go-service-template` and `media-atlas` carry the module graph-only.
 - Decisions: ADR-0034 (module map), ADR-0036 (`wire` covers only the common subset), ADR-0038 (two swap enums coexist because `wire` is a leaf), ADR-0040 (extraction trigger-gated: unique dependency, consumer demand, or own pipeline), `cqrs-htmx` ADR-0053 (dashboardui hand-rolls its shell because `Base` injects the runtime).
 

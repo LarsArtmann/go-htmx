@@ -19,7 +19,7 @@ Sibling of [`go-datastar`](https://github.com/LarsArtmann/go-datastar) (DataStar
 | ---------------- | ----- |
 | Apps with a hand-rolled "render this templ template" helper, in 7 different failure behaviours | 26 |
 | Apps reading `Hx-Request` by hand | 10 |
-| Apps shipping their own `htmx:responseError` listener | 11 |
+| Apps shipping their own `htmx:responseError` listener | 10 |
 | Distinct htmx runtime versions in play (1.9.10 to 4.0.1) | 8 |
 | Apps vendoring their own `htmx.min.js` | 12 |
 | Definitions of the swap-style enum across libraries and apps | 4 |

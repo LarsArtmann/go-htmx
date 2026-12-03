@@ -1114,7 +1114,7 @@
               <tbody>
                 <tr>
                   <td>What does a 4xx swap to?</td>
-                  <td class="no">8 app-specific laws, each in its own AGENTS.md</td>
+                  <td class="no">9 app-specific laws, each in its own AGENTS.md</td>
                   <td class="yes">One contract</td>
                 </tr>
                 <tr>
@@ -1136,7 +1136,7 @@
             </table>
             <p>
               <strong>Problem.</strong> htmx discards error-status bodies;
-              that law is rediscovered in eight apps while three error modules
+              that law is rediscovered in nine apps while three error modules
               each own a slice of the answer.
             </p>
             <p>
@@ -1296,7 +1296,7 @@
               <span class="badge">in-process</span>
             </p>
             <div class="where">
-              14 apps &middot; overview/internal/server/view.go:625-1074 &middot;
+              16 apps &middot; overview/internal/server/view.go:625-1074 &middot;
               nsfw-classifier/internal/server/views/history_query.templ:22 &middot;
               crm/internal/httpapi/pagination.go:17-73 &middot;
               file-and-image-renamer/healthd/views/filters.go:17-183 &middot;
@@ -1309,7 +1309,7 @@
             <div class="compare-row">
               <div class="diagram">
                 <span class="node-good">wire.Action</span>
-                <span class="node-problem">14&times; URL builders</span>
+                <span class="node-problem">16&times; URL builders</span>
                 <span class="node-good">cqrs-htmx QuerySet</span>
               </div>
               <div class="diagram">
@@ -1323,7 +1323,7 @@
             <p>
               <strong>Problem.</strong> The attribute builder renders
               <code>hx-get</code> and the loader reads the query, but the state
-              between them is hand-rolled in 14 apps.
+              between them is hand-rolled in 16 apps.
             </p>
             <p>
               <strong>Solution.</strong> One state value produces the href, the
@@ -1331,7 +1331,7 @@
               same list.
             </p>
             <ul>
-              <li>Leverage: 14 builders become one</li>
+              <li>Leverage: 16 builders become one</li>
               <li>Filters survive pagination</li>
               <li>Plain links and hx-get agree</li>
               <li>hx-push-url stops drifting</li>
@@ -1486,7 +1486,7 @@
                 </tr>
                 <tr>
                   <td>CSP nonce bridge</td>
-                  <td>11 app copies (crm/internal/httpapi/csp.go:19 names its source), 3 context keys</td>
+                  <td>14 app copies (crm/internal/httpapi/csp.go:19 names its source), 3 context keys</td>
                   <td>httputil with templ-components</td>
                 </tr>
                 <tr>

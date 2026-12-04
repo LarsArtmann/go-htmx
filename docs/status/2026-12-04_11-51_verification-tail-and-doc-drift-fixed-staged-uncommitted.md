@@ -11,66 +11,66 @@ pushed. The session stopped on the owner's request for this report.
 
 All of it is in the working tree, none of it committed.
 
-| Area | What | Evidence |
-| --- | --- | --- |
-| Docs index | `docs/index.md` rebuilt. It was committed corrupted in `d6581a1` (every line of the file interleaved with a status row) | file read back, table renders |
-| Port review (T05, T06, T08) | Line-by-line comparison against `cqrs-htmx` by a reader agent (zai glm-5.3-flash): 99 symbols over 8 file pairs, protocol logic identical | report in section "Port review findings" |
-| Port review, consequences | Two unlisted wire differences documented (405 with `Allow`, `Range` served); the not-ported list completed | `README.md` migration table, `CHANGELOG.md` |
-| Doc drift (T17) | Prose claims checked against the code: ADR 0001, 0002, 0005, `docs/DOMAIN_LANGUAGE.md`, `STACK.md`, design record, `AGENTS.md` | section "Drift fixed" |
-| Design record | D13 added (the auth redirect keeps the error's own status); D7 branch 1 no longer says "the implementing task will record"; asset 405 and `Range` paragraph; AGENTS.md's duplicate D11 now points at D13 | `docs/design/render-and-error-contract.md` |
-| New docs | `docs/version.md` (lockstep tags, how a consumer pins them), `SUPPORT.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, copied from go-datastar) | files exist |
-| `CONTRIBUTING.md` | Rewritten for this repo: buildflow as the gate, the flake apps, the three modules, the vendor hash that moves, release tags. The generated one told readers to run `golangci-lint run` directly | file rewritten |
-| README | Badges added; the handler snippet set its trigger header after `Render` wrote the body (a header set afterwards never leaves the server), fixed; the test snippet asserted a retarget that nothing sets, fixed; notes on header order and on htmx 4 | `README.md` |
-| Example tests | `Example_items`, `ExampleErrorHandler`, `ExampleScriptTagVersioned` cover the README snippets | `go test -run Example` green |
-| htmxtest | `Record(h, r)` added (the `Serve` form without a `testing.TB`), `Serve` delegates to it, test and README row added; the `noopTB` stand-in is gone | `go test -race` green |
-| Root | `embeddedExtensions` is a `sync.OnceValue` behind a documented `nolint`, no map per call | `asset.go` |
-| erraudit pin | CI and flake pinned erraudit v0.3.0, which has no `--enforce-go-error-family`: every CI run and `nix run .#erraudit` would have failed. Pin moved to v0.8.0 in `ci.yml` and `flake.nix` | `--help` of v0.3.0 versus v0.4.0 and later |
-| erraudit findings | 7 violations fixed: 4 ignored writes (3 with a reason comment, 1 already reported by another channel), 2 `fmt.Errorf` in htmxtest now go-error-family wraps, `errNilRenderer` is a coded Corruption | erraudit v0.8.0 with the CI flags: 0 violations in each of the three modules |
-| CI workflow | Lint cache key said `go1.27.1`; lint pin comment named the wrong owner of the version | `.github/workflows/ci.yml` |
-| CHANGELOG | The 0.1.0 entry had no htmxtest section; added, plus `Range`, the not-ported list and the erraudit pin | `CHANGELOG.md` |
-| Small rows | `.config/metadata.yaml` is tracked; `go.work.sum` staged with `git add -f`; devShell pins confirmed (Go 1.27.3, golangci-lint v2.14.0, erraudit v0.8.0); no `/tmp` scratch of either session exists | `git ls-files`, `flake.nix` |
+| Area                        | What                                                                                                                                                                                                                                                | Evidence                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Docs index                  | `docs/index.md` rebuilt. It was committed corrupted in `d6581a1` (every line of the file interleaved with a status row)                                                                                                                             | file read back, table renders                                                |
+| Port review (T05, T06, T08) | Line-by-line comparison against `cqrs-htmx` by a reader agent (zai glm-5.3-flash): 99 symbols over 8 file pairs, protocol logic identical                                                                                                           | report in section "Port review findings"                                     |
+| Port review, consequences   | Two unlisted wire differences documented (405 with `Allow`, `Range` served); the not-ported list completed                                                                                                                                          | `README.md` migration table, `CHANGELOG.md`                                  |
+| Doc drift (T17)             | Prose claims checked against the code: ADR 0001, 0002, 0005, `docs/DOMAIN_LANGUAGE.md`, `STACK.md`, design record, `AGENTS.md`                                                                                                                      | section "Drift fixed"                                                        |
+| Design record               | D13 added (the auth redirect keeps the error's own status); D7 branch 1 no longer says "the implementing task will record"; asset 405 and `Range` paragraph; AGENTS.md's duplicate D11 now points at D13                                            | `docs/design/render-and-error-contract.md`                                   |
+| New docs                    | `docs/version.md` (lockstep tags, how a consumer pins them), `SUPPORT.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, copied from go-datastar)                                                                                                 | files exist                                                                  |
+| `CONTRIBUTING.md`           | Rewritten for this repo: buildflow as the gate, the flake apps, the three modules, the vendor hash that moves, release tags. The generated one told readers to run `golangci-lint run` directly                                                     | file rewritten                                                               |
+| README                      | Badges added; the handler snippet set its trigger header after `Render` wrote the body (a header set afterwards never leaves the server), fixed; the test snippet asserted a retarget that nothing sets, fixed; notes on header order and on htmx 4 | `README.md`                                                                  |
+| Example tests               | `Example_items`, `ExampleErrorHandler`, `ExampleScriptTagVersioned` cover the README snippets                                                                                                                                                       | `go test -run Example` green                                                 |
+| htmxtest                    | `Record(h, r)` added (the `Serve` form without a `testing.TB`), `Serve` delegates to it, test and README row added; the `noopTB` stand-in is gone                                                                                                   | `go test -race` green                                                        |
+| Root                        | `embeddedExtensions` is a `sync.OnceValue` behind a documented `nolint`, no map per call                                                                                                                                                            | `asset.go`                                                                   |
+| erraudit pin                | CI and flake pinned erraudit v0.3.0, which has no `--enforce-go-error-family`: every CI run and `nix run .#erraudit` would have failed. Pin moved to v0.8.0 in `ci.yml` and `flake.nix`                                                             | `--help` of v0.3.0 versus v0.4.0 and later                                   |
+| erraudit findings           | 7 violations fixed: 4 ignored writes (3 with a reason comment, 1 already reported by another channel), 2 `fmt.Errorf` in htmxtest now go-error-family wraps, `errNilRenderer` is a coded Corruption                                                 | erraudit v0.8.0 with the CI flags: 0 violations in each of the three modules |
+| CI workflow                 | Lint cache key said `go1.27.1`; lint pin comment named the wrong owner of the version                                                                                                                                                               | `.github/workflows/ci.yml`                                                   |
+| CHANGELOG                   | The 0.1.0 entry had no htmxtest section; added, plus `Range`, the not-ported list and the erraudit pin                                                                                                                                              | `CHANGELOG.md`                                                               |
+| Small rows                  | `.config/metadata.yaml` is tracked; `go.work.sum` staged with `git add -f`; devShell pins confirmed (Go 1.27.3, golangci-lint v2.14.0, erraudit v0.8.0); no `/tmp` scratch of either session exists                                                 | `git ls-files`, `flake.nix`                                                  |
 
 Gates this session ran, in the order they were run. "Before the last edits" means before the erraudit fixes and the htmxtest `go.mod` change, which came last.
 
-| Gate | Result | When |
-| --- | --- | --- |
-| `go test -race` over three modules, `GOWORK=off` in `static` and `htmxtest` | green | start of session, and again after the last edits (workspace mode) |
-| golangci-lint v2.14.0, fresh `GOLANGCI_LINT_CACHE`, `GOWORK=off` per module | 0 issues in each | before the last edits |
-| erraudit v0.8.0, CI flags, per module | 0 violations in each | after the last edits |
-| govulncheck over the workspace | no vulnerabilities | before the last edits |
-| gitleaks over the tree | no leaks | before the last edits |
-| `nix flake check` | all checks passed | before the last edits, with the hash of that moment |
-| `buildflow --fix` | ran, reformatted; vulnix failed on nixpkgs advisories | twice, both before the skip was recorded |
-| `docs-gates run` | not run this session | |
+| Gate                                                                        | Result                                                | When                                                              |
+| --------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `go test -race` over three modules, `GOWORK=off` in `static` and `htmxtest` | green                                                 | start of session, and again after the last edits (workspace mode) |
+| golangci-lint v2.14.0, fresh `GOLANGCI_LINT_CACHE`, `GOWORK=off` per module | 0 issues in each                                      | before the last edits                                             |
+| erraudit v0.8.0, CI flags, per module                                       | 0 violations in each                                  | after the last edits                                              |
+| govulncheck over the workspace                                              | no vulnerabilities                                    | before the last edits                                             |
+| gitleaks over the tree                                                      | no leaks                                              | before the last edits                                             |
+| `nix flake check`                                                           | all checks passed                                     | before the last edits, with the hash of that moment               |
+| `buildflow --fix`                                                           | ran, reformatted; vulnix failed on nixpkgs advisories | twice, both before the skip was recorded                          |
+| `docs-gates run`                                                            | not run this session                                  |                                                                   |
 
 ## b) PARTIALLY DONE
 
-| Item | What is missing |
-| --- | --- |
-| Plan execution log | The row for T20 still claims more than the scope line of the 01:06 report can back. The correcting row and two rows for this session were drafted and not written: the script failed on an exact match (the formatter had changed the row's padding) |
-| `TODO_LIST.md` | Still the 01:17 state. Every row this session closed is still open in it; no row records the erraudit pin or the lint re-run |
-| `buildflow` | `vulnix` added to `skip_steps` with a rationale (`.buildflow.yml`, unstaged). Not re-run since, so "buildflow passes" is unverified for the current tree |
-| `htmxtestVendorHash` | Moved twice (root `.go` edits, then htmxtest `go.mod`). The current value comes from a `nix build` of the htmxtest check; `nix flake check` was not re-run against it |
-| golangci-lint v2.14.0 | Not re-run after the last edits. The editor's linter reports warnings on `render.go` (ireturn, wrapcheck, varnamelen, wsl_v5); whether they are stale or real is unverified |
-| `htmxtest` per-module build | `GOWORK=off go test` in `htmxtest/` not re-run after its `go.mod` gained a direct `go-error-family` require |
-| Buildflow warnings | Of the 72 warnings only vulnix is recorded. The "nixpkgs, flake-parts, treefmt-nix inputs behind their refs" warnings are not recorded in `AGENTS.md` |
-| Coverage | Not re-measured. Last numbers (99.5, 100, 97.5 percent) are from the 01:06 report |
-| `docs/index.md` | Links the two older status reports; this report is added in the same edit as this file |
+| Item                        | What is missing                                                                                                                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plan execution log          | The row for T20 still claims more than the scope line of the 01:06 report can back. The correcting row and two rows for this session were drafted and not written: the script failed on an exact match (the formatter had changed the row's padding) |
+| `TODO_LIST.md`              | Still the 01:17 state. Every row this session closed is still open in it; no row records the erraudit pin or the lint re-run                                                                                                                         |
+| `buildflow`                 | `vulnix` added to `skip_steps` with a rationale (`.buildflow.yml`, unstaged). Not re-run since, so "buildflow passes" is unverified for the current tree                                                                                             |
+| `htmxtestVendorHash`        | Moved twice (root `.go` edits, then htmxtest `go.mod`). The current value comes from a `nix build` of the htmxtest check; `nix flake check` was not re-run against it                                                                                |
+| golangci-lint v2.14.0       | Not re-run after the last edits. The editor's linter reports warnings on `render.go` (ireturn, wrapcheck, varnamelen, wsl_v5); whether they are stale or real is unverified                                                                          |
+| `htmxtest` per-module build | `GOWORK=off go test` in `htmxtest/` not re-run after its `go.mod` gained a direct `go-error-family` require                                                                                                                                          |
+| Buildflow warnings          | Of the 72 warnings only vulnix is recorded. The "nixpkgs, flake-parts, treefmt-nix inputs behind their refs" warnings are not recorded in `AGENTS.md`                                                                                                |
+| Coverage                    | Not re-measured. Last numbers (99.5, 100, 97.5 percent) are from the 01:06 report                                                                                                                                                                    |
+| `docs/index.md`             | Links the two older status reports; this report is added in the same edit as this file                                                                                                                                                               |
 
 ## c) NOT STARTED
 
-| Item | Why |
-| --- | --- |
-| Commit, tags `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` | The owner's word |
-| Remote, push, CI run, proxy checks, `meta enrich` | O1 |
-| T16 (cqrs-htmx freeze note, parity test, roadmap row, ADR-0062 errata), T14 (dnsblockd) | O1 and O5 |
-| sbts CHANGELOG row for the deleted `htmx_response.go` (the deletion is still staged there, uncommitted) | O5 |
-| Pointer rows in templ-components, go-appkit, go-service-template | O5 |
-| `Render` contract (writes the response and returns the error), flash text for a failed render | O2 |
-| Ginkgo in htmxtest, B10 (`loading-states`), O4 (meta tags and importance) | Owner calls |
+| Item                                                                                                                                                              | Why                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Commit, tags `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0`                                                                                                         | The owner's word                                                               |
+| Remote, push, CI run, proxy checks, `meta enrich`                                                                                                                 | O1                                                                             |
+| T16 (cqrs-htmx freeze note, parity test, roadmap row, ADR-0062 errata), T14 (dnsblockd)                                                                           | O1 and O5                                                                      |
+| sbts CHANGELOG row for the deleted `htmx_response.go` (the deletion is still staged there, uncommitted)                                                           | O5                                                                             |
+| Pointer rows in templ-components, go-appkit, go-service-template                                                                                                  | O5                                                                             |
+| `Render` contract (writes the response and returns the error), flash text for a failed render                                                                     | O2                                                                             |
+| Ginkgo in htmxtest, B10 (`loading-states`), O4 (meta tags and importance)                                                                                         | Owner calls                                                                    |
 | The three cqrs-htmx suspects (backslash in `sanitizeRedirectURL`, fragment to a boosted navigation, dropped query string): no failing test written, nothing filed | Needs O5 to test in that repo; `verify-before-filing` before anything is filed |
-| Flash-provider lesson in the crush-config lessons file | Another repo, needs a commit there |
-| `docs/static-js.md` step 6 after Renovate's first run; `buildflow -s securitymd`; `stack-drift-check.sh` after the new htmxtest require | Not reached |
+| Flash-provider lesson in the crush-config lessons file                                                                                                            | Another repo, needs a commit there                                             |
+| `docs/static-js.md` step 6 after Renovate's first run; `buildflow -s securitymd`; `stack-drift-check.sh` after the new htmxtest require                           | Not reached                                                                    |
 
 ## d) TOTALLY FUCKED UP!
 
@@ -115,15 +115,15 @@ Environment, not caused here: the editor's linter reported "parallel golangci-li
 
 ## Drift fixed
 
-| File | Was | Now |
-| --- | --- | --- |
-| `docs/adr/0002-module-dag.md` | htmxtest depends on "root, gomega"; requires "carry published versions" | "root, go-error-family"; a sentence on the placeholder versions until the first release |
-| `docs/adr/0001-standalone-module.md` | "templ bridge"; README section that does not exist | the structural `Renderer`; "What you get" |
-| `docs/adr/0005-error-contract.md`, design record D7 | status of the redirect "to be recorded by the implementing task" | the error's own status, 401 or 403, evidence in the `ErrorHandler` doc comment (D13) |
-| `AGENTS.md` | D11 used for two decisions | D13 for the redirect status; module table shows htmxtest's second require; erraudit pin note |
-| `STACK.md` | flat tags, gomega in htmxtest, "first flat tag" | lockstep tags, htmxtest requires `go-error-family` for its two wrap sites |
-| `docs/DOMAIN_LANGUAGE.md` | README section that does not exist | "What you get" |
-| `README.md` | migration row "Not ported" incomplete | `Asset 405 and Range` row; full not-ported list; module table |
+| File                                                | Was                                                                     | Now                                                                                          |
+| --------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `docs/adr/0002-module-dag.md`                       | htmxtest depends on "root, gomega"; requires "carry published versions" | "root, go-error-family"; a sentence on the placeholder versions until the first release      |
+| `docs/adr/0001-standalone-module.md`                | "templ bridge"; README section that does not exist                      | the structural `Renderer`; "What you get"                                                    |
+| `docs/adr/0005-error-contract.md`, design record D7 | status of the redirect "to be recorded by the implementing task"        | the error's own status, 401 or 403, evidence in the `ErrorHandler` doc comment (D13)         |
+| `AGENTS.md`                                         | D11 used for two decisions                                              | D13 for the redirect status; module table shows htmxtest's second require; erraudit pin note |
+| `STACK.md`                                          | flat tags, gomega in htmxtest, "first flat tag"                         | lockstep tags, htmxtest requires `go-error-family` for its two wrap sites                    |
+| `docs/DOMAIN_LANGUAGE.md`                           | README section that does not exist                                      | "What you get"                                                                               |
+| `README.md`                                         | migration row "Not ported" incomplete                                   | `Asset 405 and Range` row; full not-ported list; module table                                |
 
 ## f) NEXT, IN ORDER
 

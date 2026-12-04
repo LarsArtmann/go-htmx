@@ -25,8 +25,8 @@ domain glossary, and the runtime provenance page (`static-js.md`).
 A plan gets a status report when it pauses or ends. Each one is a snapshot
 and is not rewritten later, except for a dated update section at its end.
 
-| Date             | Report                                                                                                              | What it records                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 2026-12-03 17:25 | [Plan execution, pause 1](status/2026-12-03_17-25_plan-execution-pause-1-foundation-done-protocol-cut-in-flight.md) | Foundation done, the protocol cut in flight                      |
-| 2026-12-04 01:06 | [Plan execution after pause](status/2026-12-04_01-06_plan-execution-after-pause-staged-not-committed.md)            | Staged, uncommitted, 18 of 21 tasks, the rest on owner questions |
+| Date             | Report                                                                                                                 | What it records                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 2026-12-03 17:25 | [Plan execution, pause 1](status/2026-12-03_17-25_plan-execution-pause-1-foundation-done-protocol-cut-in-flight.md)    | Foundation done, the protocol cut in flight                                    |
+| 2026-12-04 01:06 | [Plan execution after pause](status/2026-12-04_01-06_plan-execution-after-pause-staged-not-committed.md)               | Staged, uncommitted, 18 of 21 tasks, the rest on owner questions               |
 | 2026-12-04 11:51 | [Verification tail and doc drift](status/2026-12-04_11-51_verification-tail-and-doc-drift-fixed-staged-uncommitted.md) | Gates re-run, erraudit pin fixed, docs corrected, still staged and uncommitted |

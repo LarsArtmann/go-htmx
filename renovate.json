@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":disableDependencyDashboard"
+  ],
+  "enabledManagers": ["regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Bump the embedded htmx 2 runtime (HTMXVersion) when the htmx.org npm package publishes a new 2.x version",
+      "managerFilePatterns": ["^static/static\\.go$"],
+      "matchStrings": [
+        "HTMXVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "htmx.org"
+    },
+    {
+      "customType": "regex",
+      "description": "Bump the embedded htmx 4 runtime (HTMX4Version) when the htmx.org npm package publishes a new 4.x version",
+      "managerFilePatterns": ["^static/static\\.go$"],
+      "matchStrings": [
+        "HTMX4Version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "htmx.org"
+    },
+    {
+      "customType": "regex",
+      "description": "Bump the embedded Server-Sent Events extension (SSEVersion) when the htmx-ext-sse npm package publishes a new version",
+      "managerFilePatterns": ["^static/static\\.go$"],
+      "matchStrings": [
+        "SSEVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "htmx-ext-sse"
+    },
+    {
+      "customType": "regex",
+      "description": "Bump the embedded idiomorph morphing extension (IdiomorphVersion) when the idiomorph npm package publishes a new version",
+      "managerFilePatterns": ["^static/static\\.go$"],
+      "matchStrings": [
+        "IdiomorphVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "idiomorph"
+    }
+  ]
+}

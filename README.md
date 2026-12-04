@@ -1,65 +1,155 @@
 # go-htmx
 
-**The fleet's one home for HTMX on the server: the protocol vocabulary, the templ bridge, and the embedded runtime.**
+**The one home for HTMX on the Go server: request facts, the response builder, the render seam, the error contract and the embedded runtime, in a module that pulls in no framework.**
 
-Sibling of [`go-datastar`](https://github.com/LarsArtmann/go-datastar) (DataStar protocol library). Where `go-datastar` made DataStar patches first-class Go values, `go-htmx` makes the HTMX vocabulary first-class Go values so apps stop re-deriving it.
+Sibling of [`go-datastar`](https://github.com/LarsArtmann/go-datastar). Where `go-datastar` made DataStar patches first-class Go values, `go-htmx` makes the HTMX vocabulary first-class Go values so each application stops re-deriving them.
 
 ## Status
 
-**Pre-implementation.** The cross-repo review finished on 2026-12-03; no Go code exists yet. Planned module path: `github.com/larsartmann/go-htmx`.
-
-- [Evidence ledger](docs/architecture-understanding/2026-12-03_htmx-fleet-evidence.md): every `file:line` behind the findings
-- [Candidate brief](docs/architecture-understanding/2026-12-03_12-15_htmx-centralization-deepening.html): ranked deepening candidates
+First cut, release `v0.1.0`. Three modules, the full protocol package of `cqrs-htmx/v4/htmx` moved out of the CQRS closure, a render seam, an error contract, the embedded runtime, a test kit. [FEATURES.md](FEATURES.md) has the inventory by status.
 
 ## Why it exists
 
-38 repos were scanned (34 templ apps plus `templ-components`, `cqrs-htmx`, `go-appkit`, `go-service-template`). The same HTMX knowledge is re-derived in each app:
+38 repositories were scanned. The same HTMX knowledge is re-derived in each application:
 
-| Duplicated today                                                                               | Count |
-| ---------------------------------------------------------------------------------------------- | ----- |
-| Apps with a hand-rolled "render this templ template" helper, in 7 different failure behaviours | 26    |
-| Apps reading `Hx-Request` by hand                                                              | 10    |
-| Apps shipping their own `htmx:responseError` listener                                          | 10    |
-| Distinct htmx runtime versions in play (1.9.10 to 4.0.1)                                       | 8     |
-| Apps vendoring their own `htmx.min.js`                                                         | 12    |
-| Definitions of the swap-style enum across libraries and apps                                   | 4     |
+| Duplicated today                                                           | Count |
+| -------------------------------------------------------------------------- | ----- |
+| Hand-rolled "render this template" helpers, 7 different failure behaviours | 26    |
+| Applications reading `Hx-Request` by hand                                  | 10    |
+| Applications shipping their own `htmx:responseError` listener              | 10    |
+| Distinct htmx runtime versions in play (1.9.10 to 4.0.1)                   | 8     |
+| Applications vendoring their own `htmx.min.js`                             | 12    |
+| Definitions of the swap-style enum across libraries and apps               | 4     |
 
-A complete protocol package already exists as `cqrs-htmx/v4/htmx`, but it is locked inside the cqrs-htmx module. `dnsblockd` re-implements it locally because importing the root module "dragged its whole private dependency closure ... (11 repos) into the hermetic flake for a helper this size" (`dnsblockd/internal/server/admin/admin.go:120-125`). `cqrs-htmx`'s own modularization proposal lists "extracting `htmx` as a standalone library for non-CQRS use cases" as a revisit trigger. This repo is that trigger firing.
+The evidence is in the [evidence ledger](docs/architecture-understanding/2026-12-03_htmx-fleet-evidence.md).
 
-## Scope
+## Install
 
-| Belongs here                                                                                           | Stays elsewhere                                                                                       |
-| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| HTMX request and response vocabulary: header constants, request parsing, swap styles, trigger payloads | Markup templates (loading, toasts, confirm, polled regions): `templ-components/htmx`                  |
-| "Render a templ template for this request": page vs fragment, out-of-band envelopes                    | The `hx-*` attribute builder and page shell: `templ-components/utils/wire`, `templ-components/layout` |
-| The error contract: what an HTMX request gets on a 4xx/5xx                                             | CSRF and nonce middleware: `httputil`                                                                 |
-| The page-head bootstrap: `htmx-config`, CSRF header injection, script order                            | SSE transport: `go-sse`, `go-appkit/realtime`                                                         |
-| The embedded runtime and extensions, served with cache headers                                         | CQRS handler options: `cqrs-htmx` root                                                                |
-| Test helpers for HTMX handlers                                                                         | Form binding and validation: `go-appkit/httpx`, `templ-components/forms`                              |
+```bash
+go get github.com/larsartmann/go-htmx
+```
 
-## Intended responsibilities
+The root module is `github.com/larsartmann/go-htmx`, the vendored runtime is `github.com/larsartmann/go-htmx/static`, the test kit is `github.com/larsartmann/go-htmx/htmxtest`. Versions resolve from the module proxy once the repository is pushed and tagged; until then use a `replace` to a local checkout.
 
-The cut order and the interfaces are decided in the design round that follows the brief. Responsibilities, not signatures:
+## Quick start
 
-1. **Protocol**: everything `cqrs-htmx/v4/htmx` owns today, freed from the module closure.
-2. **Runtime**: embedded `htmx.js` plus the `sse` and `idiomorph` extensions, the way `go-datastar/static` ships the DataStar client.
-3. **Templ bridge**: page-or-fragment rendering and out-of-band responses, in a submodule so the protocol package never requires `templ` (ADR-0001 in `cqrs-htmx` keeps that a feature).
-4. **Tests**: render-to-string, HTMX request factories, header assertions, in the spirit of `go-datastar/datastartest`.
+Mount the runtime with a versioned URL and the middleware once:
 
-## Getting started
+```go
+mux := http.NewServeMux()
+mux.Handle("GET /htmx.js", htmx.ScriptHandler())
+mux.Handle("GET /items", htmx.Middleware(http.HandlerFunc(items)))
+```
 
-Nothing to `go get` yet. Until the first cut ships, the working library is `github.com/larsartmann/cqrs-htmx/v4/htmx`.
+```html
+<script src="/htmx.js?v=2.0.11"></script>
+```
+
+`htmx.ScriptTagVersioned("/htmx.js")` writes that tag for you. The handler answers conditional requests with a content-hash ETag and caches for 24 hours, so an upgrade reaches returning browsers through the new version in the URL.
+
+Write one handler for the page and the fragment:
+
+```go
+func items(w http.ResponseWriter, r *http.Request) {
+	resp := htmx.NewResponse(w, r)
+
+	if err := htmx.Render(w, r, ItemsPage(r), ItemsList(r),
+		htmx.WithErrorHandler(htmx.ErrorHandler(htmx.ErrorConfig{})),
+	); err != nil {
+		return
+	}
+
+	resp.TriggerWithDetail("itemsLoaded", map[string]int{"count": 42}).Apply()
+}
+```
+
+`Render` sends the fragment exactly when `htmx.LoadScopeFor(r) == htmx.ScopeFragment`. A boosted navigation, a history restore and a plain browser request get the page. The chosen renderer is buffered: a failed render sends no half page, it goes to the error handler and returns an error coded `htmx_render_failed`.
+
+Answer errors one way:
+
+```go
+renderError := htmx.ErrorHandler(htmx.ErrorConfig{
+	Page: app.ErrorPage,
+})
+```
+
+An HTMX request with an auth error gets `Hx-Redirect` to `/login`. Any other HTMX request gets a 200 with `Hx-Retarget: #flash` and a body that is safe to show. A browser gets the app's error page with the real status. The whole contract, with the reasons, is in [docs/design/render-and-error-contract.md](docs/design/render-and-error-contract.md).
+
+Test it with the kit:
+
+```go
+r := htmxtest.Request(htmxtest.WithTarget("#items"))
+rec := httptest.NewRecorder()
+items(rec, r)
+
+htmxtest.AssertRetarget(t, rec, "#items")
+```
+
+## What you get
+
+| Responsibility     | Symbols                                                                                                                                                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Request facts      | `Request`, `ParseRequest`, `Middleware`, `FromContext`, `IsRequest`, `IsBoosted`, `IsHistoryRestore`, `Target`, `Trigger`, `TriggerName`, `Prompt`, `CurrentURL`, `RenderPartial`, `LoadScopeFor`, `ScopePage`, `ScopeFragment`                                                                                                |
+| QUERY fallback     | `MethodOverrideHeader`, `MethodQuery`, `MethodOverrideMiddleware`                                                                                                                                                                                                                                                              |
+| Header names       | `HeaderRequest`, `HeaderBoosted`, `HeaderTarget`, `HeaderTrigger`, `HeaderRedirect`, `HeaderRefresh`, `HeaderRetarget`, `HeaderReswap`, ...                                                                                                                                                                                    |
+| Swap strategies    | `SwapStrategy`, `SwapInnerHTML`, `SwapOuterHTML`, `SwapBeforeBegin`, `SwapAfterBegin`, `SwapBeforeEnd`, `SwapAfterEnd`, `SwapDelete`, `SwapNone`                                                                                                                                                                               |
+| Response builder   | `NewResponse`, `Response.Trigger`, `Response.TriggerWithDetail`, `Response.PushURL`, `Response.ReplaceURL`, `Response.Redirect`, `Response.Location`, `Response.Refresh`, `Response.Retarget`, `Response.Reswap`, `Response.Reselect`, `Response.Status`, `Response.JSON`, `Response.Apply`                                    |
+| Notifications      | `NotificationLevel`, `LevelInfo`, `LevelSuccess`, `LevelWarning`, `LevelError`, `ToastDetail`, `Response.NotifyInfo`, `Response.NotifySuccess`, `Response.NotifyWarning`, `Response.NotifyError`                                                                                                                               |
+| Redirect guard     | `SafeRedirectPath`, `Redirect`                                                                                                                                                                                                                                                                                                 |
+| Render seam        | `Renderer`, `Render`, `RenderOption`, `WithStatus`, `WithErrorHandler`, `OOB`, `OOBHTML`, `CodeRenderFailed`                                                                                                                                                                                                                   |
+| Error contract     | `ErrorConfig`, `ErrorHandler`, `IsAuthError`, `ErrorStatus`, `SafeDetail`, `Refresh`, `CodeUnauthorized`, `CodeForbidden`                                                                                                                                                                                                      |
+| Runtime and assets | `ScriptHandler`, `ScriptHandler4`, `ScriptHandlerWith`, `ScriptTag`, `ScriptTagVersioned`, `CDNBaseURL`, `CDNScriptTag`, `Version`, `HTMX4Version`, `ExtensionHandler`, `ExtensionsHandler`, `ExtensionVersion`, `ExtensionNames`, `ExtensionCDNScriptTag`, `ExtSSE`, `ExtIdiomorph`, `AssetETag`, `ServeAsset`, `AssetFromFS` |
+
+Every templ component satisfies `htmx.Renderer`.
+
+## Module layout
+
+| Module                                    | Path            | Depends on                  |
+| ----------------------------------------- | --------------- | --------------------------- |
+| `github.com/larsartmann/go-htmx/static`   | `static/`       | nothing                     |
+| `github.com/larsartmann/go-htmx`          | repository root | `static`, `go-error-family` |
+| `github.com/larsartmann/go-htmx/htmxtest` | `htmxtest/`     | the root                    |
+
+The root never requires `templ`, `httputil` or `go-etag`. A test in `module_boundary_test.go` enforces the DAG. Provenance and licenses of the vendored JavaScript are in [docs/static-js.md](docs/static-js.md).
+
+## Migrating from `cqrs-htmx/v4/htmx`
+
+| Change              | Detail                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Import path         | `github.com/larsartmann/cqrs-htmx/v4/htmx` becomes `github.com/larsartmann/go-htmx`                                         |
+| `ScriptHandlerWith` | takes only the JavaScript; the version argument is gone because the ETag is the content hash                                |
+| `AssetETag`         | takes only the data                                                                                                         |
+| Cache headers       | `public, max-age=86400` with a content-hash ETag instead of a year of `immutable`                                           |
+| Redirect guard      | one guard, `SafeRedirectPath`: keeps the query string, rejects backslashes                                                  |
+| Render selection    | `Render` uses `LoadScopeFor`; a boosted navigation gets the page                                                            |
+| Errors              | `ErrorHandler`, `ErrorConfig`, `SafeDetail`, `ErrorStatus` move into the package; `IsAuthError` walks the whole error chain |
+| Not ported          | `CSRFToken`, `ExtCQRSQuery`; the handler options stay in `cqrs-htmx`                                                        |
+
+## What stays elsewhere
+
+| Stays elsewhere                              | Where                                                    |
+| -------------------------------------------- | -------------------------------------------------------- |
+| Markup templates (loading, toasts, confirm): | `templ-components/htmx`                                  |
+| The `hx-*` attribute builder and page shell  | `templ-components/utils/wire`, `templ-components/layout` |
+| CSRF and nonce middleware                    | `httputil`                                               |
+| SSE transport                                | `go-sse`, `go-appkit/realtime`                           |
+| CQRS handler options                         | `cqrs-htmx` root                                         |
+| Form binding and validation                  | `go-appkit/httpx`, `templ-components/forms`              |
+
+## Documentation
+
+The [docs index](docs/index.md) lists every document. Start with the [design record](docs/design/render-and-error-contract.md) and the [domain language](docs/DOMAIN_LANGUAGE.md).
 
 ## Related
 
-| Library                                                               | Role                                                                                |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`cqrs-htmx`](https://github.com/LarsArtmann/cqrs-htmx)               | Current home of the protocol package; the domain layer for event-sourced apps       |
-| [`templ-components`](https://github.com/LarsArtmann/templ-components) | templ markup for HTMX and DataStar, the `wire.Action` attribute builder, page shell |
-| [`go-appkit`](https://github.com/LarsArtmann/go-appkit)               | Generic HTTP spine (JSON handlers, error pages, SSE)                                |
-| [`go-datastar`](https://github.com/LarsArtmann/go-datastar)           | The DataStar sibling and the shape this repo follows                                |
-| [`httputil`](https://github.com/LarsArtmann/httputil)                 | CSRF and CSP nonce middleware this library consumes                                 |
+| Library                                                               | Role                                                                  |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`cqrs-htmx`](https://github.com/LarsArtmann/cqrs-htmx)               | Where this package came from; the domain layer for event-sourced apps |
+| [`go-datastar`](https://github.com/LarsArtmann/go-datastar)           | The DataStar sibling and the shape this repository follows            |
+| [`templ-components`](https://github.com/LarsArtmann/templ-components) | templ markup for HTMX and DataStar                                    |
+| [`go-appkit`](https://github.com/LarsArtmann/go-appkit)               | The generic HTTP spine                                                |
+| [`go-error-family`](https://github.com/LarsArtmann/go-error-family)   | The error types `Render` and `ErrorHandler` speak                     |
 
 ## License
 
-MIT (to match the sibling libraries; file lands with the first cut).
+MIT. The vendored JavaScript keeps its own licenses, recorded in `static/LICENSE`.

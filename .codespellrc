@@ -1,0 +1,8 @@
+[codespell]
+# "crasher" is standard Go fuzzing terminology (a failing input stored under
+# testdata/fuzz/): see go.dev/security/fuzz; not a misspelling of "crash".
+ignore-words-list = crasher
+# Vendored upstream bundles: minified JS trips the dictionary constantly and
+# must never be edited anyway. Patterns must be walk-mode globs: directory
+# scans match "./"-prefixed paths, so a bare "static/htmx.min.js" never fires.
+skip = */*.min.js,*/vendor/*

@@ -1,0 +1,229 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "**.go"
+      - "**.templ"
+      - "**.nix"
+      - "go.mod"
+      - "go.sum"
+      - "static/go.mod"
+      - "static/go.sum"
+      - "htmxtest/go.mod"
+      - "htmxtest/go.sum"
+      - "go.work"
+      - "go.work.sum"
+      - ".golangci.yml"
+      - "flake.lock"
+      - ".github/workflows/ci.yml"
+      - "static/*.min.js"
+      - "static/ext/*.min.js"
+      - "htmxtest/testdata/**"
+      - "**.golden"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "**.go"
+      - "**.templ"
+      - "**.nix"
+      - "go.mod"
+      - "go.sum"
+      - "static/go.mod"
+      - "static/go.sum"
+      - "htmxtest/go.mod"
+      - "htmxtest/go.sum"
+      - "go.work"
+      - "go.work.sum"
+      - ".golangci.yml"
+      - "flake.lock"
+      - ".github/workflows/ci.yml"
+      - "static/*.min.js"
+      - "static/ext/*.min.js"
+      - "htmxtest/testdata/**"
+      - "**.golden"
+
+# Docs-only changes skip this workflow entirely; actionlint.yml still runs
+# on every push so workflow and doc changes always get some CI signal.
+
+env:
+  # Single source for the golangci-lint pin (cache key + install step).
+  # Must track the version the flake devshell ships (nixpkgs golangci-lint)
+  # so local and CI lint agree; bump both in the same commit.
+  GOLANGCI_VERSION: v2.14.0
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [".", "./static", "./htmxtest"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.3"
+
+      - name: Build + Vet + Test (GOWORK=off, ${{ matrix.module }})
+        run: |
+          cd ${{ matrix.module }}
+          GOWORK=off go build ./...
+          GOWORK=off go vet ./...
+          GOWORK=off go test ./... -race -count=1
+
+      - name: go mod verify (${{ matrix.module }})
+        run: (cd ${{ matrix.module }} && GOWORK=off go mod verify)
+
+      - name: Tidy check (${{ matrix.module }})
+        run: (cd ${{ matrix.module }} && GOWORK=off go mod tidy -diff)
+
+  workspace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.3"
+
+      - name: Workspace build + vet + test (race)
+        run: |
+          go build ./... ./static/... ./htmxtest/...
+          go vet ./... ./static/... ./htmxtest/...
+          go test ./... ./static/... ./htmxtest/... -race -count=1
+
+      - name: Docspec (guide snippets compile + execute)
+        run: go test -tags docspec -run TestDocspec -count=1 ./... ./htmxtest/...
+
+      - name: go.work use-vs-disk check
+        run: |
+          cp go.work go.work.use-check.bak
+          go work use . ./static ./htmxtest
+          if ! diff go.work.use-check.bak go.work; then
+            echo "::error::committed go.work diverges from 'go work use . ./static ./htmxtest'; run 'go work use' locally and commit"
+            exit 1
+          fi
+          echo "go.work matches 'go work use' output"
+
+      - name: Workspace sync idempotency
+        run: |
+          cp go.work go.work.bak
+          go work sync
+          diff go.work go.work.bak; rc=$?
+          rm -f go.work.bak
+          if [ "$rc" -eq 0 ]; then
+            echo "go.work is idempotent"
+          elif [ "$rc" -eq 1 ]; then
+            echo "::error::go.work changed after 'go work sync'; run it locally and commit"
+            exit 1
+          else
+            echo "::error::diff exited with code $rc (trouble)"
+            exit 1
+          fi
+
+      - name: Replace directive audit
+        run: |
+          # No replace directive should use an absolute path
+          if grep -rn 'replace.*=>/' go.mod static/go.mod htmxtest/go.mod; then
+            echo "::error::Found absolute path in replace directive; use relative paths only"
+            exit 1
+          fi
+          echo "All replace directives use relative paths"
+
+      - name: Directive equality (go.mod x3 + go.work)
+        run: |
+          # The fleet moved to minor-form go directives; this gate keeps
+          # go.mod x3 + go.work from drifting apart.
+          directives="$(grep -h '^go ' go.mod static/go.mod htmxtest/go.mod go.work | sort -u)"
+          count="$(echo "$directives" | grep -c .)"
+          if [ "$count" -ne 1 ]; then
+            echo "::error::module go directives diverged; bump go.mod x3 + go.work together (found: $directives)"
+            exit 1
+          fi
+          echo "go directives aligned: $directives"
+
+  lint:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [".", "./static", "./htmxtest"]
+    name: Lint (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.3"
+
+      # golangci-lint's analysis cache is the lint job's long pole on cold
+      # runs. setup-go already caches the Go build/module caches (so `go
+      # install` of the linter is warm); this adds the linter's own analysis
+      # cache.
+      - name: Cache golangci-lint analysis
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.1-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.1-
+
+      # Pin to the SAME version the flake's lint-ci app go-runs
+      # (GOLANGCI_VERSION env above) so local and CI lint agree.
+      - name: Install golangci-lint
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${{ env.GOLANGCI_VERSION }}
+
+      - name: Lint (${{ matrix.module }})
+        run: cd ${{ matrix.module }} && golangci-lint run ./... --timeout 5m
+
+  erraudit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.3"
+
+      - name: Probe erraudit availability
+        id: probe
+        run: |
+          if go list -m github.com/larsartmann/erraudit@v0.3.0 >/dev/null 2>&1; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::erraudit repo is private; skipping error-handling audit until it goes public"
+          fi
+
+      - name: Install erraudit
+        if: steps.probe.outputs.available == 'true'
+        run: go install github.com/larsartmann/erraudit/cmd/erraudit@v0.3.0
+
+      - name: Error handling audit
+        if: steps.probe.outputs.available == 'true'
+        run: |
+          for mod in . ./static ./htmxtest; do
+            echo "::group::erraudit $mod"
+            (cd "$mod" && erraudit . --type-aware --enforce-go-error-family --severity-threshold error)
+          done
+
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.3"
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.6.0
+
+      - name: Vulnerability scan
+        run: govulncheck ./... ./static/... ./htmxtest/...

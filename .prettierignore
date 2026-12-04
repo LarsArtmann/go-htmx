@@ -1,0 +1,5 @@
+# Vendored upstream artifacts: must stay byte-identical to the upstream
+# release; static/static_test.go pins their sha256. Never format, lint, or
+# rewrite them.
+static/*.min.js
+static/ext/*.min.js

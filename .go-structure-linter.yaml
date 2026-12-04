@@ -1,0 +1,8 @@
+# Flat single-package library BY DESIGN: the root .go files ARE the public
+# API (github.com/larsartmann/go-htmx), recorded in ADR 0003; this preset is
+# the upstream-sanctioned encoding of that decision.
+presets: [flat]
+
+suppressions:
+  - rule: examples-directory
+    reason: Example code lives as Go example_test.go files in the packages they document (root example_test.go, htmxtest/example_test.go), which is idiomatic Go, not an examples/ tree.

@@ -1,0 +1,9 @@
+# Vendored upstream artifacts: minified JavaScript shipped byte-for-byte from
+# the upstream releases, sha256-pinned by static/static_test.go.
+static/*.min.js linguist-vendored
+static/*.min.js -diff
+static/ext/*.min.js linguist-vendored
+static/ext/*.min.js -diff
+
+# Enforce consistent line endings across all platforms
+* text=auto eol=lf

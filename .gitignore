@@ -41,4 +41,38 @@ workflow-audit-log.*
 ## Reports and coverage
 /coverage
 reports/
+
+## Go
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+go.work
+go.work.sum
+/go-htmx
+
+## Nix
+result
+result-*
+.envrc
+.direnv/
+
+## Javascript and typescript
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+.next/
+.nuxt/
+.docusaurus/
+.eslintcache
+.cache/
+.parcel-cache/
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 # <<< buildflow-managed (.gitignore) <<<

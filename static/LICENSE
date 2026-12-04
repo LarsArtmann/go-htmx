@@ -1,0 +1,50 @@
+Licenses of the vendored JavaScript bundles in this directory
+=================================================================
+
+The Go code of this repository is MIT licensed (see ../LICENSE). The four
+minified JavaScript files embedded by this module are unmodified upstream
+release bundles, each verified byte-for-byte against the npm dist artifact at
+the version pinned in static.go. Their upstream license texts follow verbatim.
+All four are released under the Zero-Clause BSD license, which asks for
+neither notice nor attribution; the texts are kept here so provenance and
+license travel with the bytes.
+
+  htmx.min.js          htmx.org 2.0.11        https://unpkg.com/htmx.org@2.0.11/LICENSE
+  htmx4.min.js         htmx.org 4.0.1         https://unpkg.com/htmx.org@4.0.1/LICENSE
+  ext/idiomorph.min.js idiomorph 0.8.0        https://unpkg.com/idiomorph@0.8.0/LICENSE
+  ext/sse.min.js       htmx-ext-sse 2.2.4     https://unpkg.com/htmx-ext-sse@2.2.4/LICENSE
+
+htmx.min.js, htmx4.min.js and ext/idiomorph.min.js
+--------------------------------------------------
+
+Zero-Clause BSD
+=============
+
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL
+WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
+FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
+DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+ext/sse.min.js
+--------------
+
+BSD Zero Clause License
+
+Copyright (c) 2023, Alexander Petros
+
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

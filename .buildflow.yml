@@ -1,0 +1,37 @@
+# BuildFlow configuration - go-htmx
+#
+# The repo's canonical gates are the flake apps (nix run .#test / .#lint-ci /
+# .#erraudit) plus the CI workflow; this file only tunes BuildFlow's
+# broader-than-repo toolset so it stays green without masking real findings.
+#
+# license-check environment contract: run BuildFlow inside the devshell
+# (`nix develop -c buildflow ...`): it provides go-licenses and pins
+# GOTOOLCHAIN=local with a real GOROOT, which go-licenses' stdlib detection
+# depends on.
+#
+# Skipped steps, each a deliberate, documented decision:
+#
+# eslint-check / eslint-fix: the only JavaScript in the repo is four
+#   vendored, sha256-pinned upstream bundles under static/ (htmx.min.js,
+#   htmx4.min.js, ext/sse.min.js, ext/idiomorph.min.js); there is no
+#   first-party JS/TS to lint or to configure a linter for.
+#
+# oxfmt: same fact, formatter side: the vendored minified bundles must stay
+#   byte-identical (static/static_test.go pins their sha256) and there is no
+#   first-party JS to format.
+skip_steps:
+  - eslint-check
+  - eslint-fix
+  - oxfmt
+
+tool_options:
+  # The exact toolchain pin is policy: CI pins 1.27.3 (.github/workflows/ci.yml)
+  # while the go.mod directives are minor-form (go 1.27). With this on, a
+  # patch-form `go` directive the installed toolchain satisfies is treated as
+  # a deliberate floor instead of drift and survives every rewriting pipeline.
+  go-version-auto-configure:
+    respect_patch_floor: true
+
+# Table-driven Go test suites are cohesive units; splitting them to satisfy a
+# line budget fragments review.
+max_file_size: 700

@@ -1,0 +1,48 @@
+name: nix
+
+# Runs the canonical hermetic gate (`nix flake check`: the three Go modules
+# built and tested in isolation plus the format check) on GitHub runners.
+# erraudit is deliberately NOT part of the flake (private deps); CI's
+# probe-gated erraudit job covers it instead.
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "**.go"
+      - "**.nix"
+      - "**/go.mod"
+      - "**/go.sum"
+      - "go.work"
+      - ".github/workflows/nix.yml"
+      - "static/*.min.js"
+      - "static/ext/*.min.js"
+      - "htmxtest/testdata/**"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "**.go"
+      - "**.nix"
+      - "**/go.mod"
+      - "**/go.sum"
+      - "go.work"
+      - ".github/workflows/nix.yml"
+      - "static/*.min.js"
+      - "static/ext/*.min.js"
+      - "htmxtest/testdata/**"
+
+permissions:
+  contents: read
+
+jobs:
+  flake-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "Nix flake check (hermetic: 3 Go modules + format)"
+        run: nix flake check

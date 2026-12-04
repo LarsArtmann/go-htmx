@@ -24,6 +24,13 @@ func MustRender(tb testing.TB, r htmx.Renderer) string {
 func Serve(tb testing.TB, h http.Handler, r *http.Request) *httptest.ResponseRecorder {
 	tb.Helper()
 
+	return Record(h, r)
+}
+
+// Record runs the handler for the request and returns the recorder. It is the
+// form without a testing.TB, for examples and helpers that have none; in a
+// test, Serve marks the helper in the failure message.
+func Record(h http.Handler, r *http.Request) *httptest.ResponseRecorder {
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, r)
 

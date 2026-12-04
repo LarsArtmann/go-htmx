@@ -3,9 +3,9 @@ package htmxtest
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"io"
 
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/go-htmx"
 )
 
@@ -17,7 +17,12 @@ type StringRenderer string
 func (s StringRenderer) Render(_ context.Context, responseWriter io.Writer) error {
 	_, err := io.WriteString(responseWriter, string(s))
 	if err != nil {
-		return fmt.Errorf("htmxtest: write failed: %w", err)
+		return errorfamily.Wrap(
+			err,
+			errorfamily.Infrastructure,
+			"htmxtest_write_failed",
+			"htmxtest: write failed",
+		)
 	}
 
 	return nil
@@ -34,7 +39,10 @@ type FailingRenderer struct {
 
 // Render writes Partial, then returns Err.
 func (f FailingRenderer) Render(_ context.Context, responseWriter io.Writer) error {
-	_, _ = io.WriteString(responseWriter, f.Partial)
+	_, _ = io.WriteString(
+		responseWriter,
+		f.Partial,
+	) //nolint:erraudit // the partial write is the point, f.Err is the report
 
 	return f.Err
 }
@@ -43,7 +51,12 @@ func (f FailingRenderer) Render(_ context.Context, responseWriter io.Writer) err
 func Render(r htmx.Renderer) (string, error) {
 	var buf bytes.Buffer
 	if err := r.Render(context.Background(), &buf); err != nil {
-		return "", fmt.Errorf("htmxtest: render failed: %w", err)
+		return "", errorfamily.Wrap(
+			err,
+			errorfamily.Corruption,
+			"htmxtest_render_failed",
+			"htmxtest: render failed",
+		)
 	}
 
 	return buf.String(), nil

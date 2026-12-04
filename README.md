@@ -2,6 +2,11 @@
 
 **The one home for HTMX on the Go server: request facts, the response builder, the render seam, the error contract and the embedded runtime, in a module that pulls in no framework.**
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/larsartmann/go-htmx.svg)](https://pkg.go.dev/github.com/larsartmann/go-htmx)
+[![CI](https://github.com/LarsArtmann/go-htmx/actions/workflows/ci.yml/badge.svg)](https://github.com/LarsArtmann/go-htmx/actions/workflows/ci.yml)
+[![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLarsArtmann%2Fgo-htmx%2Fcoverage%2Fcoverage-badge.json&logo=go)](https://github.com/LarsArtmann/go-htmx/actions/workflows/coverage.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Sibling of [`go-datastar`](https://github.com/LarsArtmann/go-datastar). Where `go-datastar` made DataStar patches first-class Go values, `go-htmx` makes the HTMX vocabulary first-class Go values so each application stops re-deriving them.
 
 ## Status
@@ -45,33 +50,31 @@ mux.Handle("GET /items", htmx.Middleware(http.HandlerFunc(items)))
 <script src="/htmx.js?v=2.0.11"></script>
 ```
 
-`htmx.ScriptTagVersioned("/htmx.js")` writes that tag for you. The handler answers conditional requests with a content-hash ETag and caches for 24 hours, so an upgrade reaches returning browsers through the new version in the URL.
+`htmx.ScriptTagVersioned("/htmx.js")` writes that tag for you (`htmx.HTMX4Version` and a second mount serve htmx 4 through `ScriptHandler4`). The handler answers conditional requests with a content-hash ETag and caches for 24 hours, so an upgrade reaches returning browsers through the new version in the URL.
 
 Write one handler for the page and the fragment:
 
 ```go
+var itemsError = htmx.ErrorHandler(htmx.ErrorConfig{Page: app.ErrorPage})
+
 func items(w http.ResponseWriter, r *http.Request) {
-	resp := htmx.NewResponse(w, r)
+	htmx.NewResponse(w, r).TriggerWithDetail("itemsLoaded", map[string]int{"count": 42}).Apply()
 
 	if err := htmx.Render(w, r, ItemsPage(r), ItemsList(r),
-		htmx.WithErrorHandler(htmx.ErrorHandler(htmx.ErrorConfig{})),
+		htmx.WithErrorHandler(itemsError),
 	); err != nil {
 		return
 	}
-
-	resp.TriggerWithDetail("itemsLoaded", map[string]int{"count": 42}).Apply()
 }
 ```
+
+Set response headers before `Render` writes the body: a header set afterwards never leaves the server. The error handler is built once, where the routes are wired, not per request.
 
 `Render` sends the fragment exactly when `htmx.LoadScopeFor(r) == htmx.ScopeFragment`. A boosted navigation, a history restore and a plain browser request get the page. The chosen renderer is buffered: a failed render sends no half page, it goes to the error handler and returns an error coded `htmx_render_failed`.
 
 Answer errors one way:
 
-```go
-renderError := htmx.ErrorHandler(htmx.ErrorConfig{
-	Page: app.ErrorPage,
-})
-```
+The `itemsError` value above is the whole contract: `ErrorConfig{Page: app.ErrorPage}` wrapped in `ErrorHandler`.
 
 An HTMX request with an auth error gets `Hx-Redirect` to `/login`. Any other HTMX request gets a 200 with `Hx-Retarget: #flash` and a body that is safe to show. A browser gets the app's error page with the real status. The whole contract, with the reasons, is in [docs/design/render-and-error-contract.md](docs/design/render-and-error-contract.md).
 
@@ -79,10 +82,10 @@ Test it with the kit:
 
 ```go
 r := htmxtest.Request(htmxtest.WithTarget("#items"))
-rec := httptest.NewRecorder()
-items(rec, r)
+rec := htmxtest.Record(http.HandlerFunc(items), r)
 
-htmxtest.AssertRetarget(t, rec, "#items")
+htmxtest.AssertBody(t, rec, `<ul id="items"><li>saved</li></ul>`)
+htmxtest.AssertTrigger(t, rec, "itemsLoaded")
 ```
 
 ## What you get
@@ -108,22 +111,23 @@ Every templ component satisfies `htmx.Renderer`.
 | ----------------------------------------- | --------------- | --------------------------- |
 | `github.com/larsartmann/go-htmx/static`   | `static/`       | nothing                     |
 | `github.com/larsartmann/go-htmx`          | repository root | `static`, `go-error-family` |
-| `github.com/larsartmann/go-htmx/htmxtest` | `htmxtest/`     | the root                    |
+| `github.com/larsartmann/go-htmx/htmxtest` | `htmxtest/`     | the root, `go-error-family` |
 
 The root never requires `templ`, `httputil` or `go-etag`. A test in `module_boundary_test.go` enforces the DAG. Provenance and licenses of the vendored JavaScript are in [docs/static-js.md](docs/static-js.md).
 
 ## Migrating from `cqrs-htmx/v4/htmx`
 
-| Change              | Detail                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Import path         | `github.com/larsartmann/cqrs-htmx/v4/htmx` becomes `github.com/larsartmann/go-htmx`                                         |
-| `ScriptHandlerWith` | takes only the JavaScript; the version argument is gone because the ETag is the content hash                                |
-| `AssetETag`         | takes only the data                                                                                                         |
-| Cache headers       | `public, max-age=86400` with a content-hash ETag instead of a year of `immutable`                                           |
-| Redirect guard      | one guard, `SafeRedirectPath`: keeps the query string, rejects backslashes                                                  |
-| Render selection    | `Render` uses `LoadScopeFor`; a boosted navigation gets the page                                                            |
-| Errors              | `ErrorHandler`, `ErrorConfig`, `SafeDetail`, `ErrorStatus` move into the package; `IsAuthError` walks the whole error chain |
-| Not ported          | `CSRFToken`, `ExtCQRSQuery`; the handler options stay in `cqrs-htmx`                                                        |
+| Change              | Detail                                                                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import path         | `github.com/larsartmann/cqrs-htmx/v4/htmx` becomes `github.com/larsartmann/go-htmx`                                                                |
+| `ScriptHandlerWith` | takes only the JavaScript; the version argument is gone because the ETag is the content hash                                                       |
+| `AssetETag`         | takes only the data                                                                                                                                |
+| Cache headers       | `public, max-age=86400` with a content-hash ETag instead of a year of `immutable`                                                                  |
+| Redirect guard      | one guard, `SafeRedirectPath`: keeps the query string, rejects backslashes                                                                         |
+| Render selection    | `Render` uses `LoadScopeFor`; a boosted navigation gets the page                                                                                   |
+| Errors              | `ErrorHandler`, `ErrorConfig`, `SafeDetail`, `ErrorStatus` move into the package; `IsAuthError` walks the whole error chain                        |
+| Asset 405 and Range | a 405 carries `Allow: GET, HEAD` and a short body; `Range` requests are served (cqrs-htmx wrote a bare 405 and ignored `Range`)                    |
+| Not ported          | `CSRFToken`, `ExtCQRSQuery`, `ContentTypeProblem`, the JSON error envelope keys; the handler options and the `Notify*` options stay in `cqrs-htmx` |
 
 ## What stays elsewhere
 

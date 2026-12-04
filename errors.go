@@ -137,7 +137,10 @@ func ErrorHandler(cfg ErrorConfig) func(http.ResponseWriter, *http.Request, erro
 			responseWriter.Header().Set(HeaderReswap, cfg.FlashSwap)
 			responseWriter.Header().Set("Content-Type", ContentTypePlain)
 			responseWriter.WriteHeader(http.StatusOK)
-			_, _ = io.WriteString(responseWriter, SafeDetail(err))
+			_, _ = io.WriteString(
+				responseWriter,
+				SafeDetail(err),
+			) //nolint:erraudit // the status is sent, a failed body write has no reporter
 
 			return
 		}

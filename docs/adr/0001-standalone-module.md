@@ -32,7 +32,7 @@ form binding in `go-appkit/httpx` and the SSE transport in
 elsewhere" column. The HTMX vocabulary is a protocol concern, not spine
 plumbing. The README positions this repo as the sibling of `go-datastar`,
 which made DataStar patches first-class Go values in its own protocol library
-and is named "the shape this repo follows" (`README.md`, "Why it exists",
+and is named "the shape this repository follows" (`README.md`, "Why it exists",
 "Related").
 
 ### Why not inside `templ-components/htmx`
@@ -48,7 +48,8 @@ into go-htmx", verdict DECLINED).
 
 go-htmx is its own module, `github.com/larsartmann/go-htmx`, holding the
 protocol vocabulary, the templ bridge, the error contract, and the embedded
-runtime (`README.md`, "Intended responsibilities"). The port starts from
+runtime (`README.md`, "What you get"). The templ bridge is the structural
+`Renderer`, not a templ import (ADR 0003). The port starts from
 `cqrs-htmx/htmx`, whose only non-stdlib import is `internal/hx`, used for one
 function, `ServeJS`; "the first cut is a move, not a design" (plan section 0,
 fact 1). The module layout and tagging are separate decisions (ADR 0002).

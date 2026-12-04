@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	errorfamily "github.com/larsartmann/go-error-family"
@@ -163,7 +164,11 @@ type embeddedExtension struct {
 	cdnURL  string
 }
 
-func embeddedExtensions() map[string]embeddedExtension {
+// embeddedExtensions is built once on first use and shared from then on: the
+// bundles come from embed.FS, so the table can never change at runtime.
+//
+//nolint:gochecknoglobals // a lazily built immutable table; a plain function allocates it per call.
+var embeddedExtensions = sync.OnceValue(func() map[string]embeddedExtension {
 	return map[string]embeddedExtension{
 		ExtSSE: {
 			js:      static.SSEExtension(),
@@ -176,7 +181,7 @@ func embeddedExtensions() map[string]embeddedExtension {
 			cdnURL:  "https://unpkg.com/idiomorph@%s/dist/idiomorph-ext.min.js",
 		},
 	}
-}
+})
 
 // ExtensionHandler returns an http.Handler that serves the embedded htmx
 // extension JavaScript for the given extension name, with the same caching

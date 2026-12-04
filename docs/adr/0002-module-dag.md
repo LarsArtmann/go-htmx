@@ -14,7 +14,7 @@ The repo holds three Go modules in one workspace (plan D1;
 | -------- | ----------------------------------------- | ------------------------------- | ----------------------- |
 | static   | `github.com/larsartmann/go-htmx/static`   | Embedded runtime and extensions | none (stdlib only)      |
 | root     | `github.com/larsartmann/go-htmx`          | Protocol, render seam, errors   | static, go-error-family |
-| htmxtest | `github.com/larsartmann/go-htmx/htmxtest` | Consumer test helpers           | root, gomega            |
+| htmxtest | `github.com/larsartmann/go-htmx/htmxtest` | Consumer test helpers           | root, go-error-family   |
 
 go-error-family is the one first-party module the root may require besides its
 own static module; it classifies errors for the error contract
@@ -33,7 +33,9 @@ zero Go dependencies for consumers who only want the asset (go-datastar ADR
   (`go.mod`, `htmxtest/go.mod`). Absolute paths are forbidden: they break every
   other checkout (go-datastar ADR 002, rule 1).
 - **Real versions for consumers.** `require` lines carry published versions;
-  the replaces are local-only developer convenience and never shipped (plan
+  the replaces are local-only developer convenience and never shipped. Until
+  the first release the sibling requires are placeholders (`v0.0.0` for the
+  root, a zero pseudo-version for `static`) (plan
   D1; go-datastar ADR 002, "The require versions are the compatibility
   contract; the replaces are the developer convenience").
 - **Lockstep per-module tags.** One release cuts `vX.Y.Z`, `static/vX.Y.Z` and

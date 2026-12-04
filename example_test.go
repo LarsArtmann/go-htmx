@@ -3,9 +3,11 @@ package htmx_test
 import (
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/go-htmx"
 )
 
@@ -110,4 +112,77 @@ func ExampleSwapStrategy() {
 	// beforebegin
 	// afterend
 	// none
+}
+
+type appConfig struct{}
+
+func (appConfig) ErrorPage(http.ResponseWriter, *http.Request, error) {}
+
+var app = appConfig{}
+
+type readmePage struct {
+	html string
+}
+
+func (p readmePage) Render(_ context.Context, w io.Writer) error {
+	_, err := io.WriteString(w, p.html)
+
+	return err
+}
+
+var itemsError = htmx.ErrorHandler(htmx.ErrorConfig{Page: app.ErrorPage})
+
+func items(w http.ResponseWriter, r *http.Request) {
+	htmx.NewResponse(w, r).TriggerWithDetail("itemsLoaded", map[string]int{"count": 42}).Apply()
+
+	if err := htmx.Render(w, r,
+		readmePage{"<html><body><ul id=\"items\"></ul></body></html>"},
+		readmePage{`<ul id="items"><li>saved</li></ul>`},
+		htmx.WithErrorHandler(itemsError),
+	); err != nil {
+		return
+	}
+}
+
+func Example_items() {
+	fragmentRequest := httptest.NewRequestWithContext(
+		context.Background(),
+		http.MethodGet,
+		"/items",
+		nil,
+	)
+	fragmentRequest.Header.Set(htmx.HeaderRequest, htmx.HeaderTrue)
+	fragmentRequest.Header.Set(htmx.HeaderTarget, "#items")
+
+	fragment := httptest.NewRecorder()
+	items(fragment, fragmentRequest)
+	fmt.Println(fragment.Header().Get("Hx-Trigger"), fragment.Body.String())
+
+	page := httptest.NewRecorder()
+	items(page, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/items", nil))
+	fmt.Println(page.Body.String())
+	// Output:
+	// {"itemsLoaded":{"count":42}} <ul id="items"><li>saved</li></ul>
+	// <html><body><ul id="items"></ul></body></html>
+}
+
+func ExampleErrorHandler() {
+	handler := htmx.ErrorHandler(htmx.ErrorConfig{LoginURL: "/signin"})
+	expired := errorfamily.NewRejection(htmx.CodeUnauthorized, "session expired")
+	request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/items", nil)
+	request.Header.Set(htmx.HeaderRequest, htmx.HeaderTrue)
+
+	rec := httptest.NewRecorder()
+	handler(rec, request, expired)
+	fmt.Println(rec.Code, rec.Header().Get("Hx-Redirect"), rec.Body.Len())
+	// Output:
+	// 401 /signin 0
+}
+
+func ExampleScriptTagVersioned() {
+	fmt.Println(htmx.ScriptTagVersioned("/htmx.js"))
+	fmt.Println(htmx.ScriptTagVersioned("/assets/js?v=old#frag"))
+	// Output:
+	// <script src="/htmx.js?v=2.0.11"></script>
+	// <script src="/assets/js?v=2.0.11#frag"></script>
 }

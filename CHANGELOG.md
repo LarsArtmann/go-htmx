@@ -53,7 +53,27 @@ First cut. Three modules on one commit, tagged `v0.1.0`,
 - `ScriptHandlerWith` takes only the JavaScript. `AssetETag` takes only the
   data.
 - Asset handlers answer GET and HEAD only, 405 with `Allow` otherwise.
+- Asset handlers serve `Range` requests (206, 416) through
+  `http.ServeContent`.
 - One redirect guard, `SafeRedirectPath`: the query string is kept and
   backslashes are rejected.
 - `IsAuthError` walks the whole error chain.
-- `CSRFToken` and `ExtCQRSQuery` are not ported.
+- `CSRFToken`, `ExtCQRSQuery`, `ContentTypeProblem`, the JSON error envelope
+  keys and the `Notify*` handler options are not ported; they stay in
+  `cqrs-htmx`.
+- The CI and flake erraudit pin is v0.8.0: v0.3.0 predates
+  `--enforce-go-error-family`.
+
+
+### Added (test kit, `github.com/larsartmann/go-htmx/htmxtest`)
+
+- Request factories: `Request`, `PageRequest` and the `With*` options.
+- Render helpers: `StringRenderer`, `FailingRenderer`, `Render`,
+  `MustRender`.
+- `Serve(t, h, r)` and `Record(h, r)` run a handler and return the recorder.
+- Header inspection: `TriggerNames`, `HasTrigger`, `TriggerDetail`, `HasOOB`,
+  `HasScript`.
+- Assertions: `AssertStatus`, `AssertBody`, `AssertHeader`, `AssertTrigger`,
+  `AssertTriggerIn`, `AssertNoTrigger`, `AssertRedirect`, `AssertNoRedirect`,
+  `AssertRefresh`, `AssertNoRefresh`, `AssertRetarget`, `AssertOOB`,
+  `AssertNoScripts`, `AssertScope`.

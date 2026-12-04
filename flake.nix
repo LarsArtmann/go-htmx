@@ -80,7 +80,7 @@
           # directory on purpose: buildflow's nix-hash-fix maps
           # `<module>VendorHash` to that module's go.sum when it looks for
           # stale hashes.
-          htmxtestVendorHash = "sha256-st7v1JJtFyz7gPNtlH72auYsvaUw3GH/H7YaG6A3OiE=";
+          htmxtestVendorHash = "sha256-TrSuS87qe+aRDjEmq2Ou8v+e+ufRfl/yZYgnczwIYgg=";
 
           maintainer = {
             name = "Lars Artmann";
@@ -210,7 +210,7 @@
           # erraudit is NOT hermetically buildable (its dependency tree holds
           # private modules), so like the lint pin it is go-run at a pinned
           # version, which needs local GitHub credentials for its first run.
-          errauditVersion = "v0.3.0";
+          errauditVersion = "v0.8.0";
           erraudit = pkgs.writeShellApplication {
             name = "erraudit";
             runtimeInputs = [ goPkg ];

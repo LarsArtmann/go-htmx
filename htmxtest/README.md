@@ -39,6 +39,7 @@ The end-to-end test of this package (`e2e_test.go`) exercises a handler built fr
 | `WithBoosted`, `WithHistoryRestore`                   | Mark the request as a page load                                                   |
 | `WithCurrentURL`, `WithPrompt`                        | `Hx-Current-Url`, `Hx-Prompt`                                                     |
 | `Serve(t, h, r)`                                      | Run the handler, return the recorder                                              |
+| `Record(h, r)`                                        | Same without a test, for examples and helpers                                     |
 | `StringRenderer(s)`                                   | An `htmx.Renderer` that writes `s`                                                |
 | `FailingRenderer{Partial, Err}`                       | Writes `Partial`, then fails                                                      |
 | `Render(r)`                                           | Run a renderer, return its output                                                 |

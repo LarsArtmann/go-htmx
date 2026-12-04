@@ -49,8 +49,8 @@ on:
 
 env:
   # Single source for the golangci-lint pin (cache key + install step).
-  # Must track the version the flake devshell ships (nixpkgs golangci-lint)
-  # so local and CI lint agree; bump both in the same commit.
+  # Must track the version the flake go-runs (golangciLintVersion in
+  # flake.nix) so local and CI lint agree; bump both in the same commit.
   GOLANGCI_VERSION: v2.14.0
 
 permissions:
@@ -170,9 +170,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.1-${{ hashFiles('**/go.sum') }}
+          key: golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.3-${{ hashFiles('**/go.sum') }}
           restore-keys: |
-            golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.1-
+            golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.3-
 
       # Pin to the SAME version the flake's lint-ci app go-runs
       # (GOLANGCI_VERSION env above) so local and CI lint agree.
@@ -194,7 +194,7 @@ jobs:
       - name: Probe erraudit availability
         id: probe
         run: |
-          if go list -m github.com/larsartmann/erraudit@v0.3.0 >/dev/null 2>&1; then
+          if go list -m github.com/larsartmann/erraudit@v0.8.0 >/dev/null 2>&1; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
@@ -203,7 +203,7 @@ jobs:
 
       - name: Install erraudit
         if: steps.probe.outputs.available == 'true'
-        run: go install github.com/larsartmann/erraudit/cmd/erraudit@v0.3.0
+        run: go install github.com/larsartmann/erraudit/cmd/erraudit@v0.8.0
 
       - name: Error handling audit
         if: steps.probe.outputs.available == 'true'

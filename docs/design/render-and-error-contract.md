@@ -29,6 +29,10 @@ a content ETag with 24 hours and its AGENTS.md calls the versioned tag "the
 recommended JS-serving pattern". The alternative (keep the cqrs-htmx headers)
 stays available by flipping the constant.
 
+Asset handlers answer GET and HEAD only, with `405`, `Allow: GET, HEAD` and a
+short text body, and `http.ServeContent` also serves `Range` requests (206,
+416); the cqrs-htmx handler wrote a bare 405 and ignored `Range`.
+
 ## D5: one redirect guard (`default`)
 
 ```go
@@ -97,10 +101,10 @@ func ErrorHandler(cfg ErrorConfig) func(w http.ResponseWriter, r *http.Request, 
 
 Branch order, first match wins:
 
-1. HTMX request and auth error: `HX-Redirect: cfg.LoginURL`. The status is
-   the one the vendored runtimes honour for this header (the implementing task
-   reads `static/htmx.min.js` and `static/htmx4.min.js` and records the
-   evidence in the doc comment).
+1. HTMX request and auth error: `HX-Redirect: cfg.LoginURL` with the
+   error's own status (401 or 403), no body. Both vendored runtimes honour
+   the header on any status (D13); the evidence from `static/htmx.min.js`
+   and `static/htmx4.min.js` is in the doc comment of `ErrorHandler`.
 2. Any other HTMX request: status 200, `HX-Retarget: cfg.FlashTarget`,
    `HX-Reswap: cfg.FlashSwap`, body `text/plain` with `SafeDetail(err)`. An
    error status would make htmx skip the swap, so the flash rides the success
@@ -137,3 +141,4 @@ page with the original address (the dnsblockd answer, 401 plus `HX-Refresh`).
 | D10 | Render selection is `LoadScopeFor(r) == ScopeFragment`                        | `RenderPartial` answers true for a boosted navigation (cqrs-htmx/htmx/htmx.go:86-88)                         |
 | D11 | The render failure is a go-error-family Corruption, code `htmx_render_failed` | a server fault; maps to 500; erraudit enforces go-error-family in CI                                         |
 | D12 | Release tags are lockstep per module, not one flat tag                        | a submodule resolves only from its own prefixed tag (go-datastar release checklist section 3)                |
+| D13 | The auth redirect keeps the error's own status (401 or 403)                   | htmx 2.0.11 and 4.0.1 act on `HX-Redirect` before the swap decision, so a fixed 303 adds nothing             |

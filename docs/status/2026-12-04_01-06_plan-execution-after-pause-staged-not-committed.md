@@ -10,6 +10,16 @@ Plan being executed:
 recorded in
 [2026-12-03_17-25_plan-execution-pause-1-foundation-done-protocol-cut-in-flight.md](2026-12-03_17-25_plan-execution-pause-1-foundation-done-protocol-cut-in-flight.md).
 
+## Update written right after the report
+
+While the report was being harvested into `TODO_LIST.md`, commit `d6581a1`
+("feat: land go-htmx 0.1.0, the standalone HTMX library for Go servers")
+appeared on `master`. This session did not create it (the auto-commit daemon
+or the owner). Everything the scope line calls "staged, not committed" is
+therefore in that commit, except four files that changed after it:
+`TODO_LIST.md`, the plan log, this report and `go.work` (still staged, and
+the BuildFlow-managed `.gitignore` now ignores it). No tag exists.
+
 ## Scope line: what this report verified, and what it did not
 
 Verified at report time, in the working tree (nothing is committed):
@@ -53,47 +63,47 @@ on 2026-12-03). Everything since is staged, 89 files, 9268 insertions.
 
 ## a) FULLY DONE
 
-| Task | What | Evidence |
-| --- | --- | --- |
-| T02 | Skeleton: three `go.mod`, `go.work`, boundary test | boundary tests green |
-| T04 | `static` module: four bundles, version constants, sha256 pins, provenance | 100 percent coverage |
-| T01 | `STACK.md` | drift check exit 0 (trivially green, see c) |
-| T10 | Design gate record, D4 to D12 | `docs/design/render-and-error-contract.md` |
-| T07 | Asset handlers (`asset.go`): content-hash ETag, 24 hours, conditional GET, 405, `ScriptTagVersioned`, extensions | 304, HEAD, 405, `Content-Length` tables green |
-| T11 | Render seam (`render.go`): `Renderer`, `Render`, `WithStatus`, `WithErrorHandler`, `OOB`, `OOBHTML` | 100 percent of `render.go` before the lint edits |
-| T12 | Error contract (`errors.go`): `ErrorConfig`, `ErrorHandler`, `IsAuthError`, `ErrorStatus`, `SafeDetail`, `Refresh` | every function 100 percent before the lint edits |
-| T13 | `htmxtest` kit: request factories, render helpers, assertions, end-to-end test, README, examples | 97.5 percent, `GOWORK=off` green |
-| T15 | sbts: `htmx_response.go` deleted, CHANGELOG row | sbts build, vet, handler tests green |
-| T19 | `meta set --project go-htmx -t lib -i 40` | `meta get` shows tag `lib` |
-| T21 | `renovate.json`, four regex managers | schema checked by the agent |
-| T03 | `.buildflow.yml`, `flake.nix`, `flake.lock`, `.golangci.yml`, five workflows | `nix flake check` passed, `buildflow` passes |
-| T09 | `README.md`, `doc.go`, `CHANGELOG.md`, `docs/index.md` | identifiers checked against `go doc` |
-| T17 | ADR 0001 to 0005, `docs/DOMAIN_LANGUAGE.md` | backticked identifiers resolve |
-| T18 | `AGENTS.md`, `TODO_LIST.md`, `ROADMAP.md`, `FEATURES.md`, `SECURITY.md` | `docs-gates run` all green |
-| T20 | Verification tail, the parts that can run here | see the scope line |
+| Task | What                                                                                                               | Evidence                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| T02  | Skeleton: three `go.mod`, `go.work`, boundary test                                                                 | boundary tests green                             |
+| T04  | `static` module: four bundles, version constants, sha256 pins, provenance                                          | 100 percent coverage                             |
+| T01  | `STACK.md`                                                                                                         | drift check exit 0 (trivially green, see c)      |
+| T10  | Design gate record, D4 to D12                                                                                      | `docs/design/render-and-error-contract.md`       |
+| T07  | Asset handlers (`asset.go`): content-hash ETag, 24 hours, conditional GET, 405, `ScriptTagVersioned`, extensions   | 304, HEAD, 405, `Content-Length` tables green    |
+| T11  | Render seam (`render.go`): `Renderer`, `Render`, `WithStatus`, `WithErrorHandler`, `OOB`, `OOBHTML`                | 100 percent of `render.go` before the lint edits |
+| T12  | Error contract (`errors.go`): `ErrorConfig`, `ErrorHandler`, `IsAuthError`, `ErrorStatus`, `SafeDetail`, `Refresh` | every function 100 percent before the lint edits |
+| T13  | `htmxtest` kit: request factories, render helpers, assertions, end-to-end test, README, examples                   | 97.5 percent, `GOWORK=off` green                 |
+| T15  | sbts: `htmx_response.go` deleted, CHANGELOG row                                                                    | sbts build, vet, handler tests green             |
+| T19  | `meta set --project go-htmx -t lib -i 40`                                                                          | `meta get` shows tag `lib`                       |
+| T21  | `renovate.json`, four regex managers                                                                               | schema checked by the agent                      |
+| T03  | `.buildflow.yml`, `flake.nix`, `flake.lock`, `.golangci.yml`, five workflows                                       | `nix flake check` passed, `buildflow` passes     |
+| T09  | `README.md`, `doc.go`, `CHANGELOG.md`, `docs/index.md`                                                             | identifiers checked against `go doc`             |
+| T17  | ADR 0001 to 0005, `docs/DOMAIN_LANGUAGE.md`                                                                        | backticked identifiers resolve                   |
+| T18  | `AGENTS.md`, `TODO_LIST.md`, `ROADMAP.md`, `FEATURES.md`, `SECURITY.md`                                            | `docs-gates run` all green                       |
+| T20  | Verification tail, the parts that can run here                                                                     | see the scope line                               |
 
 ## b) PARTIALLY DONE
 
-| Task | What is missing |
-| --- | --- |
-| T05, T06, T08 | Code and tests are in and green. The parity review against `cqrs-htmx/v4/htmx` (symbol diff and line-by-line read) is not done. The port agent was interrupted mid-task; its last listed step, the `htmx.go` doc cleanups, may or may not be complete. |
-| T09 | No `v0.1.0` tags (need a commit), no proxy check (needs O1), `docs/version.md` not written, README snippets without example tests. |
-| T13 | No `v0.2.0` release. `htmxtest/go.mod` still requires the root at `v0.0.0`. |
-| T19 | Pointer rows in templ-components, go-appkit and go-service-template are not written (O5). Tags are `lib` only; the plan suggested `lib,go,http,htmx,templ,sdk`; importance 40 is a guess (O4). |
-| T03 | Never run in CI. `buildflow` reports the nixpkgs, flake-parts and treefmt-nix inputs behind their refs, and the flake vendor hash moves with every root source edit (see d). |
-| T20 | golangci-lint v2.14.0 not run; `nix flake check` not re-run after the last edits. |
-| Plan execution log | 12 rows written. The row for T20 claims more than the scope line above can back (erraudit and `nix flake check` ran before the last edits). |
+| Task               | What is missing                                                                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T05, T06, T08      | Code and tests are in and green. The parity review against `cqrs-htmx/v4/htmx` (symbol diff and line-by-line read) is not done. The port agent was interrupted mid-task; its last listed step, the `htmx.go` doc cleanups, may or may not be complete. |
+| T09                | No `v0.1.0` tags (need a commit), no proxy check (needs O1), `docs/version.md` not written, README snippets without example tests.                                                                                                                     |
+| T13                | No `v0.2.0` release. `htmxtest/go.mod` still requires the root at `v0.0.0`.                                                                                                                                                                            |
+| T19                | Pointer rows in templ-components, go-appkit and go-service-template are not written (O5). Tags are `lib` only; the plan suggested `lib,go,http,htmx,templ,sdk`; importance 40 is a guess (O4).                                                         |
+| T03                | Never run in CI. `buildflow` reports the nixpkgs, flake-parts and treefmt-nix inputs behind their refs, and the flake vendor hash moves with every root source edit (see d).                                                                           |
+| T20                | golangci-lint v2.14.0 not run; `nix flake check` not re-run after the last edits.                                                                                                                                                                      |
+| Plan execution log | 12 rows written. The row for T20 claims more than the scope line above can back (erraudit and `nix flake check` ran before the last edits).                                                                                                            |
 
 ## c) NOT STARTED
 
-| Task | Why |
-| --- | --- |
-| T14 | dnsblockd migration: needs `v0.2.0` on the proxy, so O1 and O5 |
-| T16 | cqrs-htmx freeze note, parity test, roadmap row, ADR-0062 errata: needs O1 and O5 |
-| T09.5, T13.9 | proxy checks for both tags: O1 |
-| Any push, any CI run | O1 |
-| `docs/version.md` | forgotten until this report |
-| CODE_OF_CONDUCT, SUPPORT files | not done, in `TODO_LIST.md` |
+| Task                           | Why                                                                               |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| T14                            | dnsblockd migration: needs `v0.2.0` on the proxy, so O1 and O5                    |
+| T16                            | cqrs-htmx freeze note, parity test, roadmap row, ADR-0062 errata: needs O1 and O5 |
+| T09.5, T13.9                   | proxy checks for both tags: O1                                                    |
+| Any push, any CI run           | O1                                                                                |
+| `docs/version.md`              | forgotten until this report                                                       |
+| CODE_OF_CONDUCT, SUPPORT files | not done, in `TODO_LIST.md`                                                       |
 
 ## d) TOTALLY FUCKED UP!
 
@@ -212,7 +222,7 @@ Sorted by impact first.
     `ScriptHandler`, 26 apps onto `Render`.
 37. B4 page-head plan with templ-components.
 38. B5 URL list-state plan.
-39. B6 cqrs-htmx v5 cutover.
+39. B6: the cqrs-htmx v5 cutover (delete `htmx/` and `htmx_reexport.go`, port the render family; ROADMAP row B6).
 40. B7, B8 templ-components v2 and the client error listener.
 41. Correct the T20 row in the plan log to match what was actually re-run.
 42. Reduce the plan's mermaid artifacts or drop them.

@@ -32,10 +32,10 @@ func ErrorHandler(cfg ErrorConfig) func(w http.ResponseWriter, r *http.Request, 
 
 Branch order, first match wins (design doc, D7 section):
 
-1. **HTMX request and auth error**: `HX-Redirect: cfg.LoginURL`. The status is
-   the one the vendored runtimes honour for this header; the implementing task
-   reads `static/htmx.min.js` and `static/htmx4.min.js` and records the
-   evidence in the doc comment.
+1. **HTMX request and auth error**: `HX-Redirect: cfg.LoginURL` with the
+   error's own status, 401 or 403, and no body. Both vendored runtimes
+   honour the header on any status (design doc, D13); the evidence is in the
+   doc comment of `ErrorHandler`.
 2. **Any other HTMX request**: status 200, `HX-Retarget: cfg.FlashTarget`,
    `HX-Reswap: cfg.FlashSwap`, body `text/plain` with `SafeDetail(err)`. An
    error status would make htmx skip the swap, so the flash rides the success

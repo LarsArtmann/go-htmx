@@ -191,11 +191,22 @@ func TestAssertionsPassAndFail(t *testing.T) {
 	htmxtest.AssertStatus(t, rec, http.StatusOK)
 	htmxtest.AssertBody(t, rec, `<div id="n" hx-swap-oob="true">x</div>`)
 
-	_ = htmxtest.Serve(
-		t,
-		http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}),
-		htmxtest.PageRequest(),
-	)
+	hello := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("X-Greeting", "hi")
+		w.WriteHeader(http.StatusTeapot)
+		_, _ = w.Write([]byte("hello"))
+	})
+
+	viaServe := htmxtest.Serve(t, hello, htmxtest.PageRequest())
+	viaRecord := htmxtest.Record(hello, htmxtest.PageRequest())
+	htmxtest.AssertStatus(t, viaRecord, http.StatusTeapot)
+	htmxtest.AssertHeader(t, viaRecord, "X-Greeting", "hi")
+	htmxtest.AssertBody(t, viaRecord, "hello")
+
+	if viaServe.Code != viaRecord.Code || viaServe.Body.String() != viaRecord.Body.String() {
+		t.Errorf("Serve and Record disagree: %d %q vs %d %q",
+			viaServe.Code, viaServe.Body.String(), viaRecord.Code, viaRecord.Body.String())
+	}
 
 	browser := httptest.NewRecorder()
 	browser.Header().Set("Location", "/items")

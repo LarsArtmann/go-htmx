@@ -108,7 +108,12 @@ func WithPrompt(answer string) RequestOption {
 
 func baseRequest() *http.Request {
 	// A request with a fixed URL cannot fail to parse.
-	r, _ := http.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
+	r, _ := http.NewRequestWithContext(
+		context.Background(),
+		http.MethodGet,
+		"/",
+		nil,
+	) //nolint:erraudit // a fixed valid URL cannot fail to parse
 
 	return r
 }

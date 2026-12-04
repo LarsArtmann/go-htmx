@@ -3,7 +3,6 @@ package htmx
 import (
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	stdhtml "html"
 	"io"
@@ -158,12 +157,12 @@ func OOBHTML(id, html string, swap ...SwapStrategy) string {
 		_, err := io.WriteString(responseWriter, html)
 
 		return wrapRenderWrite(err)
-	})
+	}) //nolint:erraudit // a strings.Builder never fails
 
 	return out.String()
 }
 
-var errNilRenderer = errors.New("htmx: nil renderer")
+var errNilRenderer error = errorfamily.NewCorruption("htmx_nil_renderer", "htmx: nil renderer")
 
 type renderConfig struct {
 	status       int

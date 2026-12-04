@@ -59,7 +59,7 @@ deliberately excluded below.
 | `github.com/PuerkitoBio/goquery`          | Tests assert on strings (D11); DOM parsing adds a dependency for nothing the specs need. Revisit: DOM-level assertions become necessary                                                                                                                                                                                                                  |
 | `github.com/stretchr/testify`             | Banned by how-to-golang (banned-libraries.md, critical: encourages assert-based testing over BDD); the replacement ginkgo/gomega is chosen above                                                                                                                                                                                                         |
 | ★ go-appkit preset (go-service-template)  | The fleet default covers NEW Go HTTP services and daemons (owner ruling 2026-11-21); this repo is a library with no server process, so the preset spine (lifecycle, DI container, health) has no surface to wire into. Declining the default is a recorded fit decision per the stack-selection skill. Revisit: only if this repo ever becomes a service |
-| `github.com/larsartmann/go-datastar`      | The sibling protocol library and the shape this repo follows (static submodule, flat tags, per the README); a shape template, not a dependency. Revisit: shared protocol abstractions are ever extracted                                                                                                                                                 |
+| `github.com/larsartmann/go-datastar`      | The sibling protocol library and the shape this repo follows (static submodule, lockstep per-module tags, see `docs/version.md`); a shape template, not a dependency. Revisit: shared protocol abstractions are ever extracted                                                                                                                           |
 
 Every high-importance candidate the profile plausibly touched is listed
 above with a reason; silence about a known candidate is an unmade decision,
@@ -70,7 +70,7 @@ not a decision.
 1. **Wiring skeleton**: `go.work` (`use . ./static ./htmxtest`) plus the three `go.mod` files with relative `replace` directives, so local builds resolve before anything is published; `golang.org/x/mod` enters as a test-only require for the module boundary test (T02).
 2. **static**: the embedded runtime module; four asset files, version consts, sha256 pins, zero dependencies; proved by `GOWORK=off go test ./...` in `static/` (T04).
 3. **root**: the protocol port (package `htmx`); requires `github.com/larsartmann/go-htmx/static` and `github.com/larsartmann/go-error-family` (D1); ginkgo/gomega as test-only requires (D11, pinned per D12).
-4. **htmxtest**: the test kit; requires `github.com/larsartmann/go-htmx` (relative `replace ..`) and `github.com/onsi/gomega`; ginkgo joins only if specs move into the kit (D1).
+4. **htmxtest**: the test kit; requires `github.com/larsartmann/go-htmx` (relative `replace ..`) and `go-error-family` for its two wrap sites, on standard `testing`; a matcher library joins only if the kit needs one.
 5. **BuildFlow config and flake**: quality gate and nix packaging via the `buildflow` and `go-nix-helpers` skills (T03); no private dependencies, so the `nix-private-go-repos` skill is not needed.
 
 Hygiene: re-run `stack-drift-check.sh` after adding any
@@ -117,7 +117,7 @@ Existence check evidence for `go-error-family` (2026-12-03):
 
 The `static` submodule is this repo's own module (go.mod verified on disk,
 zero dependencies); it is not an external package, so a published-tag check
-does not apply until the first flat tag (T09). Phase 1 ran with the `meta`
+does not apply until the first `static/vX.Y.Z` tag (T09). Phase 1 ran with the `meta`
 CLI available, so no fallback evidence path was used.
 
 ## Decision log

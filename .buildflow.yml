@@ -16,6 +16,11 @@
 #   htmx4.min.js, ext/sse.min.js, ext/idiomorph.min.js); there is no
 #   first-party JS/TS to lint or to configure a linter for.
 #
+# vulnix: it scans the nixpkgs dev shell closure (binutils, libyaml, ruby
+#   stringio, ...), not this repository's code, and fails on advisories that
+#   only a nixpkgs bump can fix. The dependency side is covered by
+#   govulncheck in CI (.github/workflows/ci.yml) and in the dev shell.
+#
 # oxfmt: same fact, formatter side: the vendored minified bundles must stay
 #   byte-identical (static/static_test.go pins their sha256) and there is no
 #   first-party JS to format.
@@ -23,6 +28,7 @@ skip_steps:
   - eslint-check
   - eslint-fix
   - oxfmt
+  - vulnix
 
 tool_options:
   # The exact toolchain pin is policy: CI pins 1.27.3 (.github/workflows/ci.yml)

@@ -15,5 +15,6 @@
 // PageRequest returns a browser request, which gets the full page. The
 // options add the other HX-* request headers. StringRenderer and
 // FailingRenderer stand in for a template engine; Render and MustRender turn
-// any htmx.Renderer into a string.
+// any htmx.Renderer into a string. Record is the Serve form without a
+// test, for examples and helpers that have none.
 package htmxtest

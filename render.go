@@ -15,7 +15,8 @@ import (
 // CodeRenderFailed is the go-error-family code carried by every error Render
 // returns. A failed render is a server fault (family Corruption, HTTP status
 // 500), so an error handler can map it by code or classification and must
-// never echo its text into a response.
+// never echo its text into a response; SafeDetail answers it with a public
+// sentence.
 const CodeRenderFailed = "htmx_render_failed"
 
 // Renderer is the structural render contract of the render seam: any type
@@ -47,13 +48,13 @@ type Renderer interface {
 // [WithStatus]) and write the body. A failed render therefore never leaks a
 // half page.
 //
-// Failure: no page byte and no status from the success path are written. With
-// [WithErrorHandler] the hook is called with the request and the wrapped error
-// and owns the whole response; without it Render answers honestly with
-// http.Error, body exactly "failed to render page", as text/plain with 500.
-// Render then returns the cause wrapped as a go-error-family Corruption error
-// with the code [CodeRenderFailed], so the caller logs a classified error and
-// an error handler maps it to 500 without echoing its text.
+// Failure: Render writes nothing at all, not a header and not a status, and
+// returns the cause wrapped as a go-error-family Corruption error with the
+// code [CodeRenderFailed]. The response is then the caller's to write, which
+// is one line: pass the error to the handler [ErrorHandler] returns, or
+// return it to the app's error middleware. One outcome, one channel: because
+// Render never answers a failure itself, a handler that answers the returned
+// error cannot write a second response.
 //
 // Status: a fragment response must keep a 2xx status, because htmx skips the
 // swap on an error status; a non-2xx [WithStatus] is therefore only useful on
@@ -70,20 +71,18 @@ func Render(
 		opt(&cfg)
 	}
 
-	scope := LoadScopeFor(r)
-
 	chosen := page
-	if scope == ScopeFragment {
+	if LoadScopeFor(r) == ScopeFragment {
 		chosen = fragment
 	}
 
 	if chosen == nil {
-		return renderFailed(responseWriter, r, errNilRenderer, cfg.errorHandler)
+		return renderFailed(errNilRenderer)
 	}
 
 	var buf bytes.Buffer
 	if err := chosen.Render(r.Context(), &buf); err != nil {
-		return renderFailed(responseWriter, r, err, cfg.errorHandler)
+		return renderFailed(err)
 	}
 
 	headers := responseWriter.Header()
@@ -108,17 +107,6 @@ type RenderOption func(*renderConfig)
 func WithStatus(code int) RenderOption {
 	return func(cfg *renderConfig) {
 		cfg.status = code
-	}
-}
-
-// WithErrorHandler installs the hook Render calls when the chosen renderer
-// fails, instead of the built-in http.Error fallback. The hook receives the
-// Corruption-wrapped render error with code [CodeRenderFailed] and owns the
-// whole response: Render writes nothing itself in that case, not even a
-// header.
-func WithErrorHandler(h func(http.ResponseWriter, *http.Request, error)) RenderOption {
-	return func(cfg *renderConfig) {
-		cfg.errorHandler = h
 	}
 }
 
@@ -165,8 +153,7 @@ func OOBHTML(id, html string, swap ...SwapStrategy) string {
 var errNilRenderer error = errorfamily.NewCorruption("htmx_nil_renderer", "htmx: nil renderer")
 
 type renderConfig struct {
-	status       int
-	errorHandler func(http.ResponseWriter, *http.Request, error)
+	status int
 }
 
 type oobRenderer struct {
@@ -229,20 +216,8 @@ func oobSwapAttribute(swap []SwapStrategy) string {
 	return "true"
 }
 
-func renderFailed(
-	responseWriter http.ResponseWriter,
-	r *http.Request,
-	cause error,
-	hook func(http.ResponseWriter, *http.Request, error),
-) error {
-	err := errorfamily.WrapCorruption(cause, CodeRenderFailed, "htmx: render failed")
-	if hook != nil {
-		hook(responseWriter, r, err)
-
-		return err
-	}
-
-	http.Error(responseWriter, "failed to render page", http.StatusInternalServerError)
-
-	return err
+// renderFailed wraps a render failure in the seam's classified error. The
+// response is left untouched: the caller answers it (see [Render]).
+func renderFailed(cause error) error {
+	return errorfamily.WrapCorruption(cause, CodeRenderFailed, "htmx: render failed")
 }

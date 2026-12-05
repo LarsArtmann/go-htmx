@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 
 	errorfamily "github.com/larsartmann/go-error-family"
 )
@@ -26,6 +27,14 @@ const (
 	defaultLoginURL    = "/login"
 	defaultFlashTarget = "#flash"
 	defaultFlashSwap   = string(SwapInnerHTML)
+
+	// renderFailedMessage is the public sentence for a failed render. The
+	// family default would say "Data appears to be corrupted. This requires
+	// manual intervention.", which describes the fault for an operator and
+	// leaves a reader with nothing to do; a failed view is fixed by a reload.
+	renderFailedMessage = "The page could not be displayed. Reload the page."
+
+	htmxHeaderPrefix = "Hx-"
 )
 
 var errNilReported error = errorfamily.NewOrchestration(
@@ -52,14 +61,21 @@ type ErrorConfig struct {
 	IsAuthError func(error) bool
 	// Page renders the browser response for an error, keeping the app's
 	// styled page and the real status. The nil function means http.Error
-	// with SafeDetail(err) and ErrorStatus(err).
+	// with the detail text and ErrorStatus(err).
 	Page func(http.ResponseWriter, *http.Request, error)
+	// Detail returns the text the flash shows for an error, and the text of
+	// the browser response when Page is nil. The nil function means
+	// SafeDetail: the error's own message for a client fault, a public
+	// sentence for a server fault. Set it to choose the wording per error
+	// code, or per language.
+	Detail func(error) string
 }
 
 // ErrorHandler returns the error handler described by cfg. Defaults are
 // applied when ErrorHandler is called: the empty LoginURL becomes "/login",
 // the empty FlashTarget becomes "#flash", the empty FlashSwap becomes
-// "innerHTML" and a nil IsAuthError becomes the package function IsAuthError.
+// "innerHTML", a nil IsAuthError becomes the package function IsAuthError
+// and a nil Detail becomes the package function SafeDetail.
 //
 // The returned handler resolves an error in the following order, first match
 // wins:
@@ -68,12 +84,21 @@ type ErrorConfig struct {
 //     HX-Redirect: cfg.LoginURL and the error's own status (ErrorStatus, so
 //     401 or 403 for the auth codes) and no body.
 //  2. Any other HTMX request: status 200 with HX-Retarget:
-//     cfg.FlashTarget, HX-Reswap: cfg.FlashSwap and SafeDetail(err) as
+//     cfg.FlashTarget, HX-Reswap: cfg.FlashSwap and the detail text as
 //     text/plain; charset=utf-8. An error status would make the runtimes
 //     skip the swap, so the flash rides the success path.
 //  3. Browser request: cfg.Page when set, so the app keeps its styled page
-//     and the real status; otherwise http.Error with SafeDetail(err) and
+//     and the real status; otherwise http.Error with the detail text and
 //     ErrorStatus(err).
+//
+// Before it answers, the handler removes every HX-* response header. A
+// handler announces its triggers and its URL change before [Render] writes
+// the body; when the render fails they would describe an event that did not
+// happen, so the error answer carries only what the contract sets.
+//
+// The detail text is cfg.Detail, or SafeDetail: for a failed render (an
+// error coded CodeRenderFailed, what [Render] returns) it is the sentence
+// "The page could not be displayed. Reload the page."
 //
 // Status range the vendored runtimes honour for HX-Redirect, measured on the
 // embedded runtime files: both static/htmx.min.js (htmx 2.0.11) and
@@ -120,10 +145,17 @@ func ErrorHandler(cfg ErrorConfig) func(http.ResponseWriter, *http.Request, erro
 		isAuth = IsAuthError
 	}
 
+	detail := cfg.Detail
+	if detail == nil {
+		detail = SafeDetail
+	}
+
 	return func(responseWriter http.ResponseWriter, r *http.Request, err error) {
 		if err == nil {
 			err = errNilReported
 		}
+
+		dropHtmxHeaders(responseWriter.Header())
 
 		if IsRequest(r) && isAuth(err) {
 			responseWriter.Header().Set(HeaderRedirect, cfg.LoginURL)
@@ -139,7 +171,7 @@ func ErrorHandler(cfg ErrorConfig) func(http.ResponseWriter, *http.Request, erro
 			responseWriter.WriteHeader(http.StatusOK)
 			_, _ = io.WriteString(
 				responseWriter,
-				SafeDetail(err),
+				detail(err),
 			) //nolint:erraudit // the status is sent, a failed body write has no reporter
 
 			return
@@ -151,7 +183,17 @@ func ErrorHandler(cfg ErrorConfig) func(http.ResponseWriter, *http.Request, erro
 			return
 		}
 
-		http.Error(responseWriter, SafeDetail(err), ErrorStatus(err))
+		http.Error(responseWriter, detail(err), ErrorStatus(err))
+	}
+}
+
+// dropHtmxHeaders removes every HX-* header, so an error answer carries only
+// what the error contract sets.
+func dropHtmxHeaders(header http.Header) {
+	for name := range header {
+		if strings.HasPrefix(name, htmxHeaderPrefix) {
+			header.Del(name)
+		}
 	}
 }
 
@@ -186,24 +228,55 @@ func ErrorStatus(err error) int {
 	return errorfamily.HTTPStatus(err)
 }
 
-// SafeDetail returns the error text that is safe to put on the wire. For a
-// status below 500 (ErrorStatus) it returns err.Error(), because client-fault
-// text describes the caller's own input and leaks nothing. For a status of
-// 500 or above it returns the family's public default message via
-// errorfamily.Classify, so a server fault never echoes internals. A nil error
-// yields the Orchestration default message. An error without family
-// classification counts as a server fault: Classify answers Transient for it
-// with a 503, so its text is redacted too.
+// SafeDetail returns the text that is safe to show a reader for err.
+//
+// In order:
+//
+//  1. A nil error yields the family's Orchestration default message.
+//  2. A status below 500 (ErrorStatus) yields the error's own message. For a
+//     go-error-family error that is the message without its "[family:code]"
+//     prefix: the prefix is for logs, the message describes the caller's own
+//     input and leaks nothing.
+//  3. A failed render, an error coded CodeRenderFailed, yields the sentence
+//     "The page could not be displayed. Reload the page."
+//  4. Any other status of 500 or above yields the family's public default
+//     message via errorfamily.Classify, so a server fault never echoes
+//     internals. An error without family classification counts as a server
+//     fault: Classify answers Transient for it, with a 503.
 func SafeDetail(err error) string {
 	if err == nil {
 		return errorfamily.Orchestration.DefaultMessage()
 	}
 
-	if ErrorStatus(err) >= http.StatusInternalServerError {
-		return errorfamily.Classify(err).DefaultMessage()
+	if ErrorStatus(err) < http.StatusInternalServerError {
+		return clientMessage(err)
+	}
+
+	if hasCode(err, CodeRenderFailed) {
+		return renderFailedMessage
+	}
+
+	return errorfamily.Classify(err).DefaultMessage()
+}
+
+// clientMessage returns the message of a client fault without the
+// "[family:code]" prefix go-error-family puts in front of it. An error that is
+// not a go-error-family error, in its whole chain, keeps its full text.
+func clientMessage(err error) string {
+	if familyErr, ok := errors.AsType[*errorfamily.Error](err); ok {
+		return familyErr.Message()
 	}
 
 	return err.Error()
+}
+
+// hasCode reports whether the outermost coded error in the chain of err
+// carries code. The causes behind it are not consulted: the code an error was
+// raised with is the one its handling was written for.
+func hasCode(err error, code string) bool {
+	coded, ok := errors.AsType[errorfamily.Coded](err)
+
+	return ok && coded.ErrorCode() == code
 }
 
 // Refresh sets the HX-Refresh response header to "true" or "false". The true

@@ -22,6 +22,7 @@ on:
       - "static/ext/*.min.js"
       - "htmxtest/testdata/**"
       - "**.golden"
+      - "README.md"
   pull_request:
     branches: [main, master]
     paths:
@@ -43,9 +44,12 @@ on:
       - "static/ext/*.min.js"
       - "htmxtest/testdata/**"
       - "**.golden"
+      - "README.md"
 
-# Docs-only changes skip this workflow entirely; actionlint.yml still runs
-# on every push so workflow and doc changes always get some CI signal.
+# Doc changes other than README.md skip this workflow entirely; a README
+# change runs the docspec step, which type-checks its Go blocks.
+# actionlint.yml still runs on every push so workflow and doc changes always
+# get some CI signal.
 
 env:
   # Single source for the golangci-lint pin (cache key + install step).
@@ -68,7 +72,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.4"
 
       - name: Build + Vet + Test (GOWORK=off, ${{ matrix.module }})
         run: |
@@ -90,7 +94,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.4"
 
       - name: Workspace build + vet + test (race)
         run: |
@@ -98,7 +102,7 @@ jobs:
           go vet ./... ./static/... ./htmxtest/...
           go test ./... ./static/... ./htmxtest/... -race -count=1
 
-      - name: Docspec (guide snippets compile + execute)
+      - name: Docspec (README Go blocks type-check)
         run: go test -tags docspec -run TestDocspec -count=1 ./... ./htmxtest/...
 
       - name: go.work use-vs-disk check
@@ -136,6 +140,17 @@ jobs:
           fi
           echo "All replace directives use relative paths"
 
+          # A consumer ignores replace directives and resolves every require
+          # from the module proxy: a placeholder or pseudo-version in a
+          # require of this repository's own module breaks every go get.
+          # Third-party requires may legitimately use pseudo-versions.
+          if grep -nE 'larsartmann/go-htmx(/static|/htmxtest)? v(0[.]0[.]0([[:space:]]|$)|[0-9.]+-)' \
+            go.mod static/go.mod htmxtest/go.mod; then
+            echo "::error::A require of this repository's module names a placeholder, pre-release or pseudo-version; name the release version such as v0.1.0"
+            exit 1
+          fi
+          echo "Every require of this repository's module names a real release version"
+
       - name: Directive equality (go.mod x3 + go.work)
         run: |
           # The fleet moved to minor-form go directives; this gate keeps
@@ -160,7 +175,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.4"
 
       # golangci-lint's analysis cache is the lint job's long pole on cold
       # runs. setup-go already caches the Go build/module caches (so `go
@@ -170,9 +185,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.3-${{ hashFiles('**/go.sum') }}
+          key: golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.4-${{ hashFiles('**/go.sum') }}
           restore-keys: |
-            golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.3-
+            golangci-lint-${{ runner.os }}-${{ env.GOLANGCI_VERSION }}-go1.27.4-
 
       # Pin to the SAME version the flake's lint-ci app go-runs
       # (GOLANGCI_VERSION env above) so local and CI lint agree.
@@ -189,7 +204,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.4"
 
       - name: Probe erraudit availability
         id: probe
@@ -220,7 +235,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.4"
 
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.6.0

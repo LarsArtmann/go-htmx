@@ -31,7 +31,7 @@ skip_steps:
   - vulnix
 
 tool_options:
-  # The exact toolchain pin is policy: CI pins 1.27.3 (.github/workflows/ci.yml)
+  # The exact toolchain pin is policy: CI pins 1.27.4 (.github/workflows/ci.yml)
   # while the go.mod directives are minor-form (go 1.27). With this on, a
   # patch-form `go` directive the installed toolchain satisfies is treated as
   # a deliberate floor instead of drift and survives every rewriting pipeline.

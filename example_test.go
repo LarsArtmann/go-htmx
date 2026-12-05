@@ -124,22 +124,25 @@ type readmePage struct {
 	html string
 }
 
-func (p readmePage) Render(_ context.Context, w io.Writer) error {
-	_, err := io.WriteString(w, p.html)
+func (p readmePage) Render(_ context.Context, writer io.Writer) error {
+	_, err := io.WriteString(writer, p.html)
 
 	return err
 }
 
 var itemsError = htmx.ErrorHandler(htmx.ErrorConfig{Page: app.ErrorPage})
 
-func items(w http.ResponseWriter, r *http.Request) {
-	htmx.NewResponse(w, r).TriggerWithDetail("itemsLoaded", map[string]int{"count": 42}).Apply()
+func items(writer http.ResponseWriter, r *http.Request) {
+	htmx.NewResponse(writer, r).
+		TriggerWithDetail("itemsLoaded", map[string]int{"count": 42}).
+		Apply()
 
-	if err := htmx.Render(w, r,
+	if err := htmx.Render(writer, r,
 		readmePage{"<html><body><ul id=\"items\"></ul></body></html>"},
 		readmePage{`<ul id="items"><li>saved</li></ul>`},
-		htmx.WithErrorHandler(itemsError),
 	); err != nil {
+		itemsError(writer, r, err)
+
 		return
 	}
 }
@@ -185,4 +188,69 @@ func ExampleScriptTagVersioned() {
 	// Output:
 	// <script src="/htmx.js?v=2.0.11"></script>
 	// <script src="/assets/js?v=2.0.11#frag"></script>
+}
+
+func ExampleScriptHandler_conditionalGet() {
+	handler := htmx.ScriptHandler()
+
+	first := httptest.NewRecorder()
+	handler.ServeHTTP(
+		first,
+		httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/htmx.js", nil),
+	)
+
+	conditional := httptest.NewRequestWithContext(
+		context.Background(),
+		http.MethodGet,
+		"/htmx.js",
+		nil,
+	)
+	second := httptest.NewRecorder()
+
+	conditional.Header.Set("If-None-Match", first.Header().Get("ETag"))
+	handler.ServeHTTP(second, conditional)
+
+	fmt.Println(first.Code, first.Body.Len() > 0, second.Code, second.Body.Len())
+	// Output:
+	// 200 true 304 0
+}
+
+func ExampleScriptHandler4() {
+	mux := http.NewServeMux()
+	mux.Handle("GET /htmx4.js", htmx.ScriptHandler4())
+	fmt.Println(htmx.ScriptTagVersioned4("/htmx4.js"))
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(
+		rec,
+		httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/htmx4.js", nil),
+	)
+	fmt.Println(rec.Code, rec.Header().Get("Content-Type"))
+	// Output:
+	// <script src="/htmx4.js?v=4.0.1"></script>
+	// 200 text/javascript; charset=utf-8
+}
+
+func ExampleCDNScriptTag() {
+	fmt.Println(htmx.CDNScriptTag(""))
+	fmt.Println(htmx.CDNScriptTag(htmx.HTMX4Version))
+	// Output:
+	// <script src="https://unpkg.com/htmx.org@2.0.11"></script>
+	// <script src="https://unpkg.com/htmx.org@4.0.1"></script>
+}
+
+func ExampleExtensionHandler() {
+	mux := http.NewServeMux()
+	mux.Handle("GET /ext/sse.js", htmx.ExtensionHandler(htmx.ExtSSE))
+	fmt.Println(htmx.ExtensionCDNScriptTag(htmx.ExtSSE))
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(
+		rec,
+		httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/ext/sse.js", nil),
+	)
+	fmt.Println(rec.Code, rec.Header().Get("Content-Type"), rec.Body.Len() > 0)
+	// Output:
+	// <script src="https://unpkg.com/htmx-ext-sse@2.2.4/dist/sse.min.js"></script>
+	// 200 text/javascript; charset=utf-8 true
 }

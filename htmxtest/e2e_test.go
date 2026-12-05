@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"strings"
 	"testing"
 
 	"github.com/larsartmann/go-htmx"
@@ -26,8 +25,9 @@ func itemsHandler(responseWriter http.ResponseWriter, r *http.Request) {
 
 	switch htmx.Target(r) {
 	case "#fail":
-		_ = htmx.Render(responseWriter, r, e2ePage{}, e2eBroken{},
-			htmx.WithErrorHandler(htmx.ErrorHandler(htmx.ErrorConfig{LoginURL: "/sign-in"})))
+		if err := htmx.Render(responseWriter, r, e2ePage{}, e2eBroken{}); err != nil {
+			htmx.ErrorHandler(htmx.ErrorConfig{LoginURL: "/sign-in"})(responseWriter, r, err)
+		}
 
 		return
 	case "#login":
@@ -47,9 +47,11 @@ func itemsHandler(responseWriter http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_ = htmx.Render(responseWriter, r, e2ePage{}, e2eFragment{})
-
 	resp.Trigger("itemsLoaded").Apply()
+
+	if err := htmx.Render(responseWriter, r, e2ePage{}, e2eFragment{}); err != nil {
+		htmx.ErrorHandler(htmx.ErrorConfig{LoginURL: "/sign-in"})(responseWriter, r, err)
+	}
 }
 
 type e2ePage struct{}
@@ -126,23 +128,14 @@ func TestEndToEndErrors(t *testing.T) {
 
 	handler := htmx.Middleware(http.HandlerFunc(itemsHandler))
 
-	t.Run("fragment failure sends no half page", func(t *testing.T) {
+	t.Run("fragment failure sends only the flash sentence", func(t *testing.T) {
 		t.Parallel()
 
 		rec := htmxtest.Serve(t, handler, htmxtest.Request(htmxtest.WithTarget("#fail")))
 		htmxtest.AssertStatus(t, rec, http.StatusOK)
 		htmxtest.AssertRetarget(t, rec, "#flash")
+		htmxtest.AssertBody(t, rec, "The page could not be displayed. Reload the page.")
 		htmxtest.AssertNoScripts(t, rec)
-
-		if body := rec.Body.String(); strings.Contains(body, "half") ||
-			strings.Contains(body, "database") {
-			t.Fatalf("flash body %q leaks the broken fragment or the internal error", body)
-		}
-
-		if body := rec.Body.String(); body == "" {
-			t.Fatal("flash body is empty")
-		}
-
 		htmxtest.AssertHeader(t, rec, htmx.HeaderReswap, "innerHTML")
 	})
 

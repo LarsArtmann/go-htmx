@@ -95,6 +95,13 @@ func ScriptTagVersioned(path string) string {
 	return ScriptTag(appendVersionQuery(path, Version))
 }
 
+// ScriptTagVersioned4 returns an HTML <script> tag like ScriptTagVersioned,
+// with the pinned htmx 4 runtime version as the cache-busting query parameter
+// in the src URL. It is the tag to mount ScriptHandler4 with.
+func ScriptTagVersioned4(path string) string {
+	return ScriptTag(appendVersionQuery(path, HTMX4Version))
+}
+
 func appendVersionQuery(path string, version string) string {
 	head := path
 	fragment := ""

@@ -11,7 +11,7 @@ Thanks for your interest in contributing!
 
 ## Prerequisites
 
-Go 1.27.3 is the pinned toolchain, in CI and in the Nix flake. The `go.mod`
+Go 1.27.4 is the pinned toolchain, in CI and in the Nix flake. The `go.mod`
 files stay on the minor form (`go 1.27`) so a consumer's module graph is not
 forced onto a patch release.
 
@@ -20,7 +20,7 @@ forced onto a patch release.
 ### With Nix
 
 ```bash
-nix develop            # Go 1.27.3, golangci-lint v2.14.0, erraudit, govulncheck, actionlint
+nix develop            # Go 1.27.4, golangci-lint v2.14.0, erraudit, govulncheck, actionlint
 nix run .#test         # the CI test matrix: every module alone, then the workspace
 nix run .#lint-ci      # golangci-lint at the exact CI version
 nix run .#erraudit     # the error-handling audit CI runs
@@ -79,6 +79,11 @@ done
 3. The root never requires `htmxtest`, `templ`, `httputil` or `go-etag`, and
    `static` requires nothing. `module_boundary_test.go` enforces this at
    test time.
+4. A require of a sibling names the release version (`vX.Y.Z`), never a
+   placeholder or a pseudo-version: a consumer ignores the replaces and
+   resolves it from the module proxy. Bump with
+   `go mod edit -require=...@vX.Y.Z`; `module_boundary_test.go` fails
+   otherwise.
 
 ### The vendor hash that moves
 
@@ -93,7 +98,9 @@ stage a new file before a Nix command can see it.
 
 - Tests: Ginkgo and Gomega in the root, standard `testing` in `static` and
   `htmxtest`. No testify.
-- Every README code block has an example test in `example_test.go`.
+- The Go blocks of the README are type-checked against the real packages in
+  CI (`docspec_test.go`, build tag `docspec`). Run
+  `go test -tags docspec -run TestDocspec -count=1 ./...` after editing one.
 - Header constants use the spelling Go canonicalises (`Hx-Request`), and the
   `canonicalheader` linter enforces it.
 - Errors are go-error-family errors; `erraudit` runs in CI.
@@ -108,8 +115,10 @@ the sha256 pin in `static/static_test.go`, in one change. The ritual is in
 ## Releasing and per-module tags
 
 All three modules version in lockstep from one commit: `vX.Y.Z` (root),
-`static/vX.Y.Z` and `htmxtest/vX.Y.Z` together. Consumers see real versions
-in `require` blocks; the replaces are local conveniences and never ship. See
+`static/vX.Y.Z` and `htmxtest/vX.Y.Z` together. Consumers resolve the
+required versions from the module proxy and never see the replaces. Before
+tagging, bump the three sibling requires with `go mod edit -require=...@vX.Y.Z`
+and run `go test ./ -run TestSiblingRequires`. See
 [docs/version.md](docs/version.md).
 
 ## Reporting Issues

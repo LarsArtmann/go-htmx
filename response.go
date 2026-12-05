@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const triggerEnvelopeOverhead = len(`{"":"",}`) - 1
+const triggerEnvelopeOverhead = len(`{"":}`)
 
 // Response builds HTMX-aware HTTP responses with fluent method chaining.
 //

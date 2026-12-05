@@ -7,6 +7,10 @@ Status: both decisions below are defaults taken at the design gate on
 were TAKEN AS DEFAULT, design doc header). The owner question O2 covers the
 cache headers; either decision can be flipped (design doc table).
 
+Amended 2026-12-04: owner question O2 is closed. Under the owner's
+instruction to finish the work, both decisions were kept; D4 and D5 stand
+(design record, where D6 is the decision that was flipped).
+
 ## Context
 
 Two problems came over from cqrs-htmx with the port.
@@ -32,9 +36,11 @@ Every asset handler sends `ETag` (the quoted hex of the first 16 bytes of the
 asset's SHA-256), `Cache-Control: public, max-age=86400` and
 `X-Content-Type-Options: nosniff`. `ScriptTagVersioned(path)` is the
 documented way to mount the runtime: it adds `?v=<embedded version>` so each
-release is a distinct cache key. Flip cost: one constant, one test, one doc
-paragraph. The alternative, keeping the cqrs-htmx headers, stays available by
-flipping the constant (design doc, D4 section).
+release is a distinct cache key. `ScriptTagVersioned4(path)` does the same
+for the htmx 4 runtime, with `HTMX4Version` (design record, D16). Flip cost:
+one constant, one test, one doc paragraph. The alternative, keeping the
+cqrs-htmx headers, stays available by flipping the constant (design doc, D4
+section).
 
 ### One redirect guard (design doc D5)
 

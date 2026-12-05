@@ -6,7 +6,7 @@ follows [Keep a Changelog](https://keepachangelog.com), versions follow
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-03
+## [0.1.0] - 2026-12-04
 
 First cut. Three modules on one commit, tagged `v0.1.0`,
 `static/v0.1.0` and `htmxtest/v0.1.0`.
@@ -27,13 +27,17 @@ First cut. Three modules on one commit, tagged `v0.1.0`,
 - Notifications: `NotificationLevel`, the level constants, `ToastDetail`,
   the `Notify*` methods.
 - Redirect guard: `SafeRedirectPath`, `Redirect`.
-- Render seam: `Renderer`, `Render`, `WithStatus`, `WithErrorHandler`, `OOB`,
-  `OOBHTML`, `CodeRenderFailed`.
+- Render seam: `Renderer`, `Render`, `WithStatus`, `OOB`, `OOBHTML`,
+  `CodeRenderFailed`. A failed render writes nothing at all and returns the
+  error coded `htmx_render_failed`; the handler answers it with `ErrorHandler`.
 - Error contract: `ErrorConfig`, `ErrorHandler`, `IsAuthError`,
   `ErrorStatus`, `SafeDetail`, `Refresh`, `CodeUnauthorized`,
-  `CodeForbidden`.
+  `CodeForbidden`. `ErrorConfig.Detail` chooses the text a reader sees; by
+  default a client fault shows its own message and a failed render shows
+  `The page could not be displayed. Reload the page.`. `ErrorHandler` removes
+  every `Hx-*` response header set before the failure.
 - Assets: `ScriptHandler`, `ScriptHandler4`, `ScriptHandlerWith`,
-  `ScriptTag`, `ScriptTagVersioned`, `CDNBaseURL`, `CDNScriptTag`, `Version`,
+  `ScriptTag`, `ScriptTagVersioned`, `ScriptTagVersioned4`, `CDNBaseURL`, `CDNScriptTag`, `Version`,
   `HTMX4Version`, `ExtensionHandler`, `ExtensionsHandler`, `ExtensionVersion`,
   `ExtensionNames`, `ExtensionCDNScriptTag`, `ExtSSE`, `ExtIdiomorph`,
   `AssetETag`, `ServeAsset`, `AssetFromFS`.
@@ -58,6 +62,8 @@ First cut. Three modules on one commit, tagged `v0.1.0`,
 - One redirect guard, `SafeRedirectPath`: the query string is kept and
   backslashes are rejected.
 - `IsAuthError` walks the whole error chain.
+- The flash shows a client fault as its own message, without the
+  `[family:code]` prefix, and a server fault as a public sentence.
 - `CSRFToken`, `ExtCQRSQuery`, `ContentTypeProblem`, the JSON error envelope
   keys and the `Notify*` handler options are not ported; they stay in
   `cqrs-htmx`.

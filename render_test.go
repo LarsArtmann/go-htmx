@@ -61,6 +61,28 @@ func (f *failAfterWriter) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
+type spyWriter struct {
+	headers  http.Header
+	statuses []int
+	writes   int
+}
+
+func newSpyWriter() *spyWriter {
+	return &spyWriter{headers: http.Header{}}
+}
+
+func (s *spyWriter) Header() http.Header { return s.headers }
+
+func (s *spyWriter) WriteHeader(status int) {
+	s.statuses = append(s.statuses, status)
+}
+
+func (s *spyWriter) Write(p []byte) (int, error) {
+	s.writes++
+
+	return len(p), nil
+}
+
 func renderTestRequest(headers map[string]string) *http.Request {
 	r := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
 	for key, value := range headers {
@@ -165,26 +187,59 @@ var _ = Describe("Render", func() {
 		Expect(rec.Body.String()).To(Equal(renderTestPageBody))
 	})
 
-	It("never leaks a half page when the page render fails", func() {
-		rec := httptest.NewRecorder()
+	DescribeTable("a failed render writes nothing and returns the classified error",
+		func(headers map[string]string, page, fragment htmx.Renderer, wantCause string) {
+			spy := newSpyWriter()
 
-		err := htmx.Render(
-			rec,
-			renderTestRequest(nil),
+			err := htmx.Render(spy, renderTestRequest(headers), page, fragment)
+
+			Expect(err).To(HaveOccurred())
+			Expect(errorfamily.Code(err)).To(Equal(htmx.CodeRenderFailed))
+			Expect(errorfamily.Classify(err)).To(Equal(errorfamily.Corruption))
+			Expect(errorfamily.HTTPStatus(err)).To(Equal(http.StatusInternalServerError))
+			Expect(err).To(MatchError(ContainSubstring(wantCause)))
+			Expect(spy.statuses).To(BeEmpty())
+			Expect(spy.writes).To(Equal(0))
+			Expect(spy.headers).To(BeEmpty())
+		},
+		Entry(
+			"the page fails half way",
+			map[string]string{},
 			halfRenderer("<html><body>half"),
 			stubPage(renderTestFragmentBody),
-		)
+			"templ explosion",
+		),
+		Entry(
+			"the fragment fails half way",
+			renderTestFragmentRequest(),
+			stubPage(renderTestPageBody),
+			halfRenderer("<div>half"),
+			"templ explosion",
+		),
+		Entry(
+			"the fragment the request needs is nil",
+			renderTestFragmentRequest(),
+			stubPage(renderTestPageBody),
+			htmx.Renderer(nil),
+			"nil renderer",
+		),
+		Entry(
+			"the page the request needs is nil",
+			map[string]string{},
+			htmx.Renderer(nil),
+			stubPage(renderTestFragmentBody),
+			"nil renderer",
+		),
+		Entry(
+			"an out-of-band inner render fails",
+			renderTestFragmentRequest(),
+			stubPage(renderTestPageBody),
+			htmx.OOB("notification-count", halfRenderer("<span>half")),
+			"templ explosion",
+		),
+	)
 
-		Expect(err).To(HaveOccurred())
-		Expect(errorfamily.Code(err)).To(Equal(htmx.CodeRenderFailed))
-		Expect(errorfamily.Classify(err)).To(Equal(errorfamily.Corruption))
-		Expect(rec.Code).To(Equal(http.StatusInternalServerError))
-		Expect(rec.Body.String()).To(Equal("failed to render page\n"))
-		Expect(rec.Body.String()).NotTo(ContainSubstring("half"))
-		Expect(rec.Header().Get("Content-Type")).To(Equal(htmx.ContentTypePlain))
-	})
-
-	It("never leaks a half page when the fragment render fails", func() {
+	It("leaves the answer to the caller, who passes the error to ErrorHandler once", func() {
 		rec := httptest.NewRecorder()
 
 		err := htmx.Render(
@@ -195,52 +250,28 @@ var _ = Describe("Render", func() {
 		)
 
 		Expect(err).To(HaveOccurred())
-		Expect(errorfamily.Code(err)).To(Equal(htmx.CodeRenderFailed))
-		Expect(rec.Code).To(Equal(http.StatusInternalServerError))
-		Expect(rec.Body.String()).To(Equal("failed to render page\n"))
-		Expect(rec.Body.String()).NotTo(ContainSubstring("half"))
-	})
-
-	It("fails honestly when the chosen renderer is nil", func() {
-		rec := httptest.NewRecorder()
-
-		err := htmx.Render(
-			rec,
-			renderTestRequest(renderTestFragmentRequest()),
-			stubPage(renderTestPageBody),
-			nil,
-		)
-
-		Expect(err).To(HaveOccurred())
-		Expect(errorfamily.Code(err)).To(Equal(htmx.CodeRenderFailed))
-		Expect(rec.Code).To(Equal(http.StatusInternalServerError))
-		Expect(rec.Body.String()).To(Equal("failed to render page\n"))
-	})
-
-	It("hands the wrapped error to the WithErrorHandler hook and writes nothing itself", func() {
-		rec := httptest.NewRecorder()
-
-		var (
-			hookedReq *http.Request
-			hookedErr error
-		)
-
-		err := htmx.Render(
-			rec,
-			renderTestRequest(nil),
-			halfRenderer("<p>half"),
-			stubPage(renderTestFragmentBody),
-			htmx.WithErrorHandler(func(_ http.ResponseWriter, r *http.Request, e error) {
-				hookedReq = r
-				hookedErr = e
-			}),
-		)
-
-		Expect(err).To(HaveOccurred())
-		Expect(hookedReq).NotTo(BeNil())
-		Expect(errorfamily.Code(hookedErr)).To(Equal(htmx.CodeRenderFailed))
+		Expect(rec.Header()).To(BeEmpty())
 		Expect(rec.Body.Len()).To(Equal(0))
-		Expect(rec.Header().Get("Content-Type")).To(Equal(""))
+
+		flash := httptest.NewRecorder()
+		htmx.ErrorHandler(
+			htmx.ErrorConfig{},
+		)(
+			flash,
+			renderTestRequest(renderTestFragmentRequest()),
+			err,
+		)
+
+		Expect(flash.Code).To(Equal(http.StatusOK))
+		Expect(flash.Header().Get(htmx.HeaderRetarget)).To(Equal("#flash"))
+		Expect(flash.Header().Get(htmx.HeaderReswap)).To(Equal("innerHTML"))
+		Expect(flash.Body.String()).To(Equal("The page could not be displayed. Reload the page."))
+
+		page := httptest.NewRecorder()
+		htmx.ErrorHandler(htmx.ErrorConfig{})(page, renderTestRequest(nil), err)
+
+		Expect(page.Code).To(Equal(http.StatusInternalServerError))
+		Expect(page.Body.String()).To(Equal("The page could not be displayed. Reload the page.\n"))
 	})
 
 	It("wraps the error when the body write fails after the success path started", func() {
@@ -272,22 +303,6 @@ var _ = Describe("Render", func() {
 		Expect(
 			rec.Body.String(),
 		).To(Equal(`<div id="notification-count" hx-swap-oob="true"><span>3</span></div>`))
-	})
-
-	It("surfaces an OOB inner render failure through the seam's failure path", func() {
-		rec := httptest.NewRecorder()
-
-		err := htmx.Render(
-			rec,
-			renderTestRequest(renderTestFragmentRequest()),
-			stubPage(renderTestPageBody),
-			htmx.OOB("notification-count", halfRenderer("<span>half")),
-		)
-
-		Expect(err).To(HaveOccurred())
-		Expect(errorfamily.Code(err)).To(Equal(htmx.CodeRenderFailed))
-		Expect(rec.Code).To(Equal(http.StatusInternalServerError))
-		Expect(rec.Body.String()).To(Equal("failed to render page\n"))
 	})
 })
 

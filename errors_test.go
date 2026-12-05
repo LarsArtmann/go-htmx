@@ -37,6 +37,9 @@ var _ = Describe("Error contract", func() {
 	browserRequest := func() *http.Request {
 		return httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
 	}
+	renderFailedError := func() error {
+		return errorfamily.WrapCorruption(errBoom, htmx.CodeRenderFailed, "htmx: render failed")
+	}
 	serve := func(
 		handler func(http.ResponseWriter, *http.Request, error),
 		r *http.Request,
@@ -136,26 +139,31 @@ var _ = Describe("Error contract", func() {
 			Expect(responseWriter.Body.String()).To(Equal(wantBody))
 		},
 		Entry(
-			"a non-auth coded error keeps its text under the default flash config",
+			"a non-auth coded error keeps its message under the default flash config",
 			htmx.ErrorConfig{}, decodeError(), "#flash", "innerHTML",
-			"[rejection:decode_failed] failed to decode request body",
+			"failed to decode request body",
 		),
 		Entry(
 			"a custom flash target and swap are used",
 			htmx.ErrorConfig{FlashTarget: "#errors", FlashSwap: "outerHTML"},
 			decodeError(), "#errors", "outerHTML",
-			"[rejection:decode_failed] failed to decode request body",
+			"failed to decode request body",
 		),
 		Entry(
-			"an auth error demoted by a custom IsAuthError flashes its text",
+			"an auth error demoted by a custom IsAuthError flashes its message",
 			htmx.ErrorConfig{IsAuthError: func(err error) bool { return false }},
-			authError(), "#flash", "innerHTML", "[rejection:unauthorized] authentication required",
+			authError(), "#flash", "innerHTML", "authentication required",
 		),
 		Entry(
 			"a server fault is redacted to the family default message",
 			htmx.ErrorConfig{},
 			errorfamily.NewInfrastructure("db_nil", "db connection is nil"),
 			"#flash", "innerHTML", "The service is currently unavailable. Please try again later.",
+		),
+		Entry(
+			"a failed render flashes its own public sentence",
+			htmx.ErrorConfig{}, renderFailedError(),
+			"#flash", "innerHTML", "The page could not be displayed. Reload the page.",
 		),
 		Entry(
 			"a nil error flashes the family default message",
@@ -174,9 +182,9 @@ var _ = Describe("Error contract", func() {
 			Expect(responseWriter.Body.String()).To(Equal(wantBody))
 		},
 		Entry(
-			"an auth error answers with its raw text and 401",
+			"an auth error answers with its message and 401",
 			htmx.ErrorConfig{}, authError(), http.StatusUnauthorized,
-			"[rejection:unauthorized] authentication required\n",
+			"authentication required\n",
 		),
 		Entry(
 			"a server fault is redacted to the family default message",
@@ -193,6 +201,17 @@ var _ = Describe("Error contract", func() {
 			"An internal error occurred.\n",
 		),
 	)
+
+	It("lets Detail choose the text, for the flash and for the browser", func() {
+		cfg := htmx.ErrorConfig{Detail: func(error) string { return "Nope." }}
+
+		flash := serve(htmx.ErrorHandler(cfg), htmxRequest(), renderFailedError())
+		Expect(flash.Body.String()).To(Equal("Nope."))
+
+		page := serve(htmx.ErrorHandler(cfg), browserRequest(), renderFailedError())
+		Expect(page.Code).To(Equal(http.StatusInternalServerError))
+		Expect(page.Body.String()).To(Equal("Nope.\n"))
+	})
 
 	It("delegates the browser branch to Page when one is set", func() {
 		err := authError()
@@ -214,6 +233,58 @@ var _ = Describe("Error contract", func() {
 		Expect(w.Code).To(Equal(http.StatusForbidden))
 		Expect(w.Body.String()).To(Equal("styled page"))
 	})
+
+	statusPage := func(writer http.ResponseWriter, _ *http.Request, _ error) {
+		writer.Header().Set("X-Page", "styled")
+		writer.WriteHeader(http.StatusForbidden)
+	}
+
+	DescribeTable(
+		"ErrorHandler drops the HX-* headers set before the failure",
+		func(r *http.Request, cfg htmx.ErrorConfig, err error, kept string) {
+			recorder := httptest.NewRecorder()
+			recorder.Header().Set(htmx.HeaderTrigger, "itemsLoaded")
+			recorder.Header().Set(htmx.HeaderPushURL, "/items/42")
+			recorder.Header().Set(htmx.HeaderReselect, "#list")
+			recorder.Header().Set("X-Request-ID", "request-7")
+
+			htmx.ErrorHandler(cfg)(recorder, r, err)
+
+			Expect(recorder.Header().Get(htmx.HeaderTrigger)).To(BeEmpty())
+			Expect(recorder.Header().Get(htmx.HeaderPushURL)).To(BeEmpty())
+			Expect(recorder.Header().Get(htmx.HeaderReselect)).To(BeEmpty())
+			Expect(recorder.Header().Get("X-Request-ID")).To(Equal("request-7"))
+			Expect(recorder.Header().Get(kept)).ToNot(BeEmpty())
+		},
+		Entry(
+			"before the flash",
+			htmxRequest(),
+			htmx.ErrorConfig{},
+			renderFailedError(),
+			htmx.HeaderRetarget,
+		),
+		Entry(
+			"before the browser error page",
+			browserRequest(),
+			htmx.ErrorConfig{},
+			renderFailedError(),
+			"Content-Type",
+		),
+		Entry(
+			"before the auth redirect",
+			htmxRequest(),
+			htmx.ErrorConfig{},
+			authError(),
+			htmx.HeaderRedirect,
+		),
+		Entry(
+			"before a Page of the app",
+			browserRequest(),
+			htmx.ErrorConfig{Page: statusPage},
+			authError(),
+			"X-Page",
+		),
+	)
 
 	DescribeTable(
 		"ErrorStatus",
@@ -288,14 +359,30 @@ var _ = Describe("Error contract", func() {
 			"A temporary error occurred. Please try again in a few moments.",
 		),
 		Entry(
-			"a client fault keeps its text",
+			"a client fault keeps its message, without the family:code prefix",
 			errorfamily.NewRejection("decode_failed", "failed to decode request body"),
-			"[rejection:decode_failed] failed to decode request body",
+			"failed to decode request body",
 		),
 		Entry(
-			"an auth error keeps its text",
+			"an auth error keeps its message, without the family:code prefix",
 			errorfamily.NewRejection(htmx.CodeUnauthorized, "authentication required"),
-			"[rejection:unauthorized] authentication required",
+			"authentication required",
+		),
+		Entry(
+			"a failed render gets its own public sentence",
+			renderFailedError(),
+			"The page could not be displayed. Reload the page.",
+		),
+		Entry(
+			"a render code buried under another code is not a failed render",
+			errorfamily.WrapInfrastructure(renderFailedError(), "layout_failed", "layout failed"),
+			"The service is currently unavailable. Please try again later.",
+		),
+		Entry(
+			"a failed render given a client status keeps its message",
+			errorfamily.WrapCorruption(errBoom, htmx.CodeRenderFailed, "htmx: render failed").
+				WithHTTPStatus(http.StatusUnprocessableEntity),
+			"htmx: render failed",
 		),
 		Entry(
 			"a server fault never echoes its text",

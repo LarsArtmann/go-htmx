@@ -14,8 +14,10 @@ Concise, enduring context for AI sessions in this repository. Change history liv
 | `github.com/larsartmann/go-htmx`          | root        | `static`, `go-error-family` |
 | `github.com/larsartmann/go-htmx/htmxtest` | `htmxtest/` | the root, `go-error-family` |
 
-- `module_boundary_test.go` enforces the DAG: the root never requires `htmxtest`, `templ`, `httputil` or `go-etag`, `static` requires nothing, replaces are relative.
-- Relative `replace` directives are permanent (the go-datastar model); consumers resolve the submodules from the proxy.
+- `module_boundary_test.go` enforces the DAG and the release gates: the root never requires `htmxtest`, `templ`, `httputil` or `go-etag`, `static` requires nothing, replaces are relative, and every sibling require names the release version (one version for all three modules) next to a relative replace to its directory.
+- Relative `replace` directives are permanent (the go-datastar model, design record D15); consumers never see them and resolve the versions from the proxy. The go-release and go-modularize skills call a replace in a published `go.mod` poison; here it is deliberate, and what breaks a release is a placeholder or pseudo-version in a sibling require. `TestSiblingRequiresNameAReleaseVersion` fails on it, and so do the require audits in CI and in the flake `test` app.
+- To bump for a release: `go mod edit -require=...@vX.Y.Z` on the three sibling requires, then `go test ./ -run TestSiblingRequires`.
+- The root requires `golang.org/x/tools` for tests only: `TestDocspec` loads the real packages with `go/packages` (`STACK.md` has the row).
 - `go.work` lists `.`, `./static`, `./htmxtest`. It is ignored by the owner's global git ignore: `git add -f go.work`.
 
 ## Commands
@@ -24,12 +26,15 @@ Concise, enduring context for AI sessions in this repository. Change history liv
 go build ./... ./static/... ./htmxtest/...
 go test ./... ./static/... ./htmxtest/... -race -count=1
 GOWORK=off go test ./...   # inside static/ and htmxtest/: proves each module resolves alone
+go test -tags docspec -run TestDocspec -count=1 ./...   # type-checks the Go blocks of README.md
 buildflow                  # the quality gate: lint, format, go.mod hygiene
 buildflow --fix            # repairs, each verified by re-detection
 nix flake check            # the three packages and the format check
 ```
 
-CI pins Go 1.27.3 and golangci-lint v2.14.0 (`GOLANGCI_VERSION` in `.github/workflows/ci.yml`); the local golangci-lint may be newer. Do not run `golangci-lint --fix`, `gofmt`, `dprint` or `go mod tidy` by hand: run `buildflow`.
+CI pins Go 1.27.4 and golangci-lint v2.14.0 (`GOLANGCI_VERSION` in `.github/workflows/ci.yml`); the local golangci-lint may be newer. Do not run `golangci-lint --fix`, `gofmt`, `dprint` or `go mod tidy` by hand: run `buildflow`.
+
+A stale vendor hash in `flake.nix` is repaired with `buildflow -s nix-hash-fix --fix`, never by hand. The flake reads tracked files only, so stage first (`git add -A`). The root's `vendorHash` covers the test dependencies too, so an import added to a `_test.go` file can move it.
 
 ## Conventions
 
@@ -41,12 +46,15 @@ CI pins Go 1.27.3 and golangci-lint v2.14.0 (`GOLANGCI_VERSION` in `.github/work
 
 ## Decisions that are not visible from code
 
-One line each; the reasons and flip costs are in `docs/design/render-and-error-contract.md` (D4 to D13). Four of them are the plan's recommended answers taken as defaults while the owner was unavailable (owner question O2 in `TODO_LIST.md`): the 24-hour cache, the single redirect guard, the plain 500 on a failed render, and the `ErrorHandler(cfg)` closure.
+One line each; the reasons and flip costs are in `docs/design/render-and-error-contract.md` (D4 to D16). Three of them are the plan's recommended answers taken as defaults while the owner was unavailable (owner question O2 in `TODO_LIST.md`): the 24-hour cache, the single redirect guard, and the `ErrorHandler(cfg)` closure. The fourth, the plain 500 on a failed render, was flipped on 2026-12-04 (D6).
 
 - D4: every asset handler sends a content-hash ETag and `public, max-age=86400`; `ScriptTagVersioned` adds `?v=` so an upgrade is a new cache key.
 - D5: one redirect guard, `SafeRedirectPath(raw) (string, bool)`. It returns the input unchanged, keeps the query string, rejects backslashes, schemes, hosts and root escape.
-- D6: `Render` buffers first. A failed render writes no page byte, calls the `WithErrorHandler` hook or sends the plain 500 `failed to render page`, and returns a Corruption error coded `htmx_render_failed`.
-- D7: `ErrorHandler` branch order: HTMX and auth error -> `Hx-Redirect`; other HTMX -> 200 + `Hx-Retarget` + `Hx-Reswap` + `SafeDetail`; browser -> `ErrorConfig.Page` or `http.Error`.
+- D6: `Render` buffers first. A failed render writes nothing at all, not a header and not a status, and returns a Corruption error coded `htmx_render_failed`; the caller answers with `ErrorHandler`. There is no `WithErrorHandler` option, so a handler cannot write a second response.
+- D7: `ErrorHandler` branch order: HTMX and auth error -> `Hx-Redirect`; other HTMX -> 200 + `Hx-Retarget` + `Hx-Reswap` + the detail text; browser -> `ErrorConfig.Page` or `http.Error` with the same text. The detail text is `ErrorConfig.Detail`, or `SafeDetail`. Before it answers, it removes every `Hx-*` response header set earlier, so a trigger or a URL change never rides an error answer.
+- D14: `SafeDetail` answers a client fault with its own message, without the `[family:code]` prefix, and a failed render with `The page could not be displayed. Reload the page.`; the family defaults are operator language.
+- D15: release model, relative `replace` directives in `go.mod` on top of real versions, three tags on one commit; the go-datastar shape, kept against the fleet skills because it keeps every gate green before and after a release.
+- D16: `ScriptTagVersioned4` is the versioned script tag of the htmx 4 runtime; `ScriptTagVersioned` carries the htmx 2 version, so the two runtimes upgrade under different cache keys.
 - D10: `Render` picks the fragment when `LoadScopeFor(r) == ScopeFragment`. `RenderPartial` alone is wrong: it is true for a boosted navigation.
 - D13: the vendored htmx 2.0.11 and 4.0.1 runtimes honour `HX-Redirect` on any status, so the redirect branch keeps the error's status (401/403).
 - D12: release tags are lockstep per module on one commit: `vX.Y.Z`, `static/vX.Y.Z`, `htmxtest/vX.Y.Z`. One flat tag cannot version a submodule.
@@ -54,10 +62,31 @@ One line each; the reasons and flip costs are in `docs/design/render-and-error-c
 
 ## Gotchas
 
-- No git remote exists yet (owner question O1). Nothing is pushed and no version resolves from the proxy. A tag before the remote is local only.
+- The remote is the public repository `github.com/LarsArtmann/go-htmx` (owner question O1, answered 2026-12-04). Nothing resolves from the proxy until the tags are pushed, and a tag is immutable once the proxy fetched it: never move or re-create one.
+- A sibling require at a placeholder version (`v0.0.0`, `v0.0.0-00010101000000-000000000000`) breaks every consumer `go get`, and no local gate sees it because the `replace` hides it. Found on 2026-12-04, one tag away from a broken `v0.1.0`; the boundary tests and the require audits fail on it since.
+- A command run with `GOFLAGS=-mod=mod` in the root, even `go doc`, adds module-graph lines to `go.sum`; the tidy check of CI fails on them. Repair with `GOWORK=off go mod tidy` in that module and verify with `go mod tidy -diff`.
+- Set `Hx-*` response headers before `Render`: it writes the body, a header set afterwards never leaves a real server, and `httptest` cannot tell the difference. `ErrorHandler` removes every `Hx-*` header set before the failure, so a trigger or a URL change never rides an error answer.
+- CI's docspec step type-checks the Go blocks of `README.md` against the real packages (`docspec_test.go`, build tag `docspec`, also enabled in `.golangci.yml` so the linter sees the file). Run it after editing a Go block in the README. It loads the real packages with `golang.org/x/tools/go/packages`, in workspace mode, because the root does not require `htmxtest`. `go/importer` cannot do it: `exportdata.FindPkg` passes `AllowBinary`, which makes `go/build.importGo` refuse the go command and fall back to a GOPATH search.
 - An auto-commit daemon (`pma`) commits with a build gate; do not rely on it for a specific commit, and never commit without the owner's word.
 - `static/static_test.go` pins the sha256 of each bundle. Updating a runtime means: re-vendor the pristine bytes, bump the version constant, update the pin, in one change. `renovate.json` watches the four version constants.
 - A subagent provider may hit a usage limit (`zai` 5-hour limit, `synthetic` and `hyper` quotas): check the report before assuming work was done.
+
+## BuildFlow findings that stay
+
+`buildflow --fix` on 2026-12-05 leaves these warnings. Each is a deliberate non-fix; fix the cause, not the finding, when its reason goes away.
+
+| Tool                        | Count | Why it stays                                                                                                                                                                                                                                  |
+| --------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `go-version-auto-configure` | 8     | the workflows pin Go 1.27.4, a patch version, while the flake follows nixpkgs. CI runs the exact patch the fleet pins                                                                                                                         |
+| `branching-flow`            | 19    | `brandid` swap hazards on parameters that share the type string, in the test kit and in `ServeAsset`. The signatures name the headers a reader knows; branded string types would widen the public API for a mix-up the first test run catches |
+| `library-policy`            | 8     | recommends `httputil` next to every `net/http` import. ADR 0003 keeps the root free of `httputil`                                                                                                                                             |
+| `nix-flake-update`          | 3     | nixpkgs, flake-parts and treefmt-nix are behind their refs. Held until the repository has a remote; advance them with `buildflow update` in a change of their own                                                                             |
+| `nix-checker`               | 3     | the two vendor hashes are inlined in `flake.nix`. `buildflow -s nix-hash-fix --fix` rewrites them in place; a file per hash adds two files to a one-line change                                                                               |
+| `art-dupl`                  | 2     | two similar blocks in the table-driven specs of `method_override_test.go`                                                                                                                                                                     |
+| `erraudit` (htmxtest)       | 2     | `Render` in `htmxtest/render.go` returns a bare `error`, like the `htmx.Renderer` interface it mirrors                                                                                                                                        |
+| `go-auto-upgrade`           | 4     | suggests `samber/lo` for two loops of `docspec_test.go` and `lo.FromPtr` for the nil guard in `render.go`. `samber/lo` is not a dependency; the guard keeps the Corruption wrap explicit                                                      |
+| `lychee`                    | 1     | the pkg.go.dev badge link answers 404 until the first release is published                                                                                                                                                                    |
+| run time                    | 1     | the full run takes about 100 s against a budget of 60 s; the nix build verification dominates                                                                                                                                                 |
 
 ## Related repositories
 

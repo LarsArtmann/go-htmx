@@ -34,7 +34,7 @@ The evidence is in the [evidence ledger](docs/architecture-understanding/2026-12
 go get github.com/larsartmann/go-htmx
 ```
 
-The root module is `github.com/larsartmann/go-htmx`, the vendored runtime is `github.com/larsartmann/go-htmx/static`, the test kit is `github.com/larsartmann/go-htmx/htmxtest`. Versions resolve from the module proxy once the repository is pushed and tagged; until then use a `replace` to a local checkout.
+The root module is `github.com/larsartmann/go-htmx`, the vendored runtime is `github.com/larsartmann/go-htmx/static`, the test kit is `github.com/larsartmann/go-htmx/htmxtest`. They are released together under one version: `v0.1.0`, `static/v0.1.0` and `htmxtest/v0.1.0`, all on one commit. The `replace` directives in the repository's own `go.mod` files keep its modules pointing at each other for local builds; a consumer never sees them, so an application needs no `replace`. The test kit is its own module: `go get github.com/larsartmann/go-htmx/htmxtest`.
 
 ## Quick start
 
@@ -50,7 +50,7 @@ mux.Handle("GET /items", htmx.Middleware(http.HandlerFunc(items)))
 <script src="/htmx.js?v=2.0.11"></script>
 ```
 
-`htmx.ScriptTagVersioned("/htmx.js")` writes that tag for you (`htmx.HTMX4Version` and a second mount serve htmx 4 through `ScriptHandler4`). The handler answers conditional requests with a content-hash ETag and caches for 24 hours, so an upgrade reaches returning browsers through the new version in the URL.
+`htmx.ScriptTagVersioned("/htmx.js")` writes that tag for you; for htmx 4, mount `ScriptHandler4` under its own path and write its tag with `htmx.ScriptTagVersioned4("/htmx4.js")`. The handler answers conditional requests with a content-hash ETag and caches for 24 hours, so an upgrade reaches returning browsers through the new version in the URL.
 
 Write one handler for the page and the fragment:
 
@@ -60,9 +60,9 @@ var itemsError = htmx.ErrorHandler(htmx.ErrorConfig{Page: app.ErrorPage})
 func items(w http.ResponseWriter, r *http.Request) {
 	htmx.NewResponse(w, r).TriggerWithDetail("itemsLoaded", map[string]int{"count": 42}).Apply()
 
-	if err := htmx.Render(w, r, ItemsPage(r), ItemsList(r),
-		htmx.WithErrorHandler(itemsError),
-	); err != nil {
+	if err := htmx.Render(w, r, ItemsPage(r), ItemsList(r)); err != nil {
+		itemsError(w, r, err)
+
 		return
 	}
 }
@@ -70,13 +70,15 @@ func items(w http.ResponseWriter, r *http.Request) {
 
 Set response headers before `Render` writes the body: a header set afterwards never leaves the server. The error handler is built once, where the routes are wired, not per request.
 
-`Render` sends the fragment exactly when `htmx.LoadScopeFor(r) == htmx.ScopeFragment`. A boosted navigation, a history restore and a plain browser request get the page. The chosen renderer is buffered: a failed render sends no half page, it goes to the error handler and returns an error coded `htmx_render_failed`.
+When the render fails, the error handler drops the `Hx-*` headers set before it, so a trigger or a URL change never rides an error response.
+
+`Render` sends the fragment exactly when `htmx.LoadScopeFor(r) == htmx.ScopeFragment`. A boosted navigation, a history restore and a plain browser request get the page. The chosen renderer is buffered: a failed render writes nothing at all, not a header and not a status, and returns the error coded `htmx_render_failed`. The handler answers it with the error handler, in the one line above, and nothing else is ever written.
 
 Answer errors one way:
 
 The `itemsError` value above is the whole contract: `ErrorConfig{Page: app.ErrorPage}` wrapped in `ErrorHandler`.
 
-An HTMX request with an auth error gets `Hx-Redirect` to `/login`. Any other HTMX request gets a 200 with `Hx-Retarget: #flash` and a body that is safe to show. A browser gets the app's error page with the real status. The whole contract, with the reasons, is in [docs/design/render-and-error-contract.md](docs/design/render-and-error-contract.md).
+An HTMX request with an auth error gets `Hx-Redirect` to `/login`. Any other HTMX request gets a 200 with `Hx-Retarget: #flash` and a body that is safe to show: the error's own message for a client fault, and for a server fault a public sentence, `The page could not be displayed. Reload the page.` for a failed render. A browser gets the app's error page with the real status. `ErrorConfig.Detail` replaces that wording, per error code or per language. The whole contract, with the reasons, is in [docs/design/render-and-error-contract.md](docs/design/render-and-error-contract.md).
 
 Test it with the kit:
 
@@ -90,18 +92,18 @@ htmxtest.AssertTrigger(t, rec, "itemsLoaded")
 
 ## What you get
 
-| Responsibility     | Symbols                                                                                                                                                                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Request facts      | `Request`, `ParseRequest`, `Middleware`, `FromContext`, `IsRequest`, `IsBoosted`, `IsHistoryRestore`, `Target`, `Trigger`, `TriggerName`, `Prompt`, `CurrentURL`, `RenderPartial`, `LoadScopeFor`, `ScopePage`, `ScopeFragment`                                                                                                |
-| QUERY fallback     | `MethodOverrideHeader`, `MethodQuery`, `MethodOverrideMiddleware`                                                                                                                                                                                                                                                              |
-| Header names       | `HeaderRequest`, `HeaderBoosted`, `HeaderTarget`, `HeaderTrigger`, `HeaderRedirect`, `HeaderRefresh`, `HeaderRetarget`, `HeaderReswap`, ...                                                                                                                                                                                    |
-| Swap strategies    | `SwapStrategy`, `SwapInnerHTML`, `SwapOuterHTML`, `SwapBeforeBegin`, `SwapAfterBegin`, `SwapBeforeEnd`, `SwapAfterEnd`, `SwapDelete`, `SwapNone`                                                                                                                                                                               |
-| Response builder   | `NewResponse`, `Response.Trigger`, `Response.TriggerWithDetail`, `Response.PushURL`, `Response.ReplaceURL`, `Response.Redirect`, `Response.Location`, `Response.Refresh`, `Response.Retarget`, `Response.Reswap`, `Response.Reselect`, `Response.Status`, `Response.JSON`, `Response.Apply`                                    |
-| Notifications      | `NotificationLevel`, `LevelInfo`, `LevelSuccess`, `LevelWarning`, `LevelError`, `ToastDetail`, `Response.NotifyInfo`, `Response.NotifySuccess`, `Response.NotifyWarning`, `Response.NotifyError`                                                                                                                               |
-| Redirect guard     | `SafeRedirectPath`, `Redirect`                                                                                                                                                                                                                                                                                                 |
-| Render seam        | `Renderer`, `Render`, `RenderOption`, `WithStatus`, `WithErrorHandler`, `OOB`, `OOBHTML`, `CodeRenderFailed`                                                                                                                                                                                                                   |
-| Error contract     | `ErrorConfig`, `ErrorHandler`, `IsAuthError`, `ErrorStatus`, `SafeDetail`, `Refresh`, `CodeUnauthorized`, `CodeForbidden`                                                                                                                                                                                                      |
-| Runtime and assets | `ScriptHandler`, `ScriptHandler4`, `ScriptHandlerWith`, `ScriptTag`, `ScriptTagVersioned`, `CDNBaseURL`, `CDNScriptTag`, `Version`, `HTMX4Version`, `ExtensionHandler`, `ExtensionsHandler`, `ExtensionVersion`, `ExtensionNames`, `ExtensionCDNScriptTag`, `ExtSSE`, `ExtIdiomorph`, `AssetETag`, `ServeAsset`, `AssetFromFS` |
+| Responsibility     | Symbols                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Request facts      | `Request`, `ParseRequest`, `Middleware`, `FromContext`, `IsRequest`, `IsBoosted`, `IsHistoryRestore`, `Target`, `Trigger`, `TriggerName`, `Prompt`, `CurrentURL`, `RenderPartial`, `LoadScopeFor`, `ScopePage`, `ScopeFragment`                                                                                                                       |
+| QUERY fallback     | `MethodOverrideHeader`, `MethodQuery`, `MethodOverrideMiddleware`                                                                                                                                                                                                                                                                                     |
+| Header names       | `HeaderRequest`, `HeaderBoosted`, `HeaderTarget`, `HeaderTrigger`, `HeaderRedirect`, `HeaderRefresh`, `HeaderRetarget`, `HeaderReswap`, ...                                                                                                                                                                                                           |
+| Swap strategies    | `SwapStrategy`, `SwapInnerHTML`, `SwapOuterHTML`, `SwapBeforeBegin`, `SwapAfterBegin`, `SwapBeforeEnd`, `SwapAfterEnd`, `SwapDelete`, `SwapNone`                                                                                                                                                                                                      |
+| Response builder   | `NewResponse`, `Response.Trigger`, `Response.TriggerWithDetail`, `Response.PushURL`, `Response.ReplaceURL`, `Response.Redirect`, `Response.Location`, `Response.Refresh`, `Response.Retarget`, `Response.Reswap`, `Response.Reselect`, `Response.Status`, `Response.JSON`, `Response.Apply`                                                           |
+| Notifications      | `NotificationLevel`, `LevelInfo`, `LevelSuccess`, `LevelWarning`, `LevelError`, `ToastDetail`, `Response.NotifyInfo`, `Response.NotifySuccess`, `Response.NotifyWarning`, `Response.NotifyError`                                                                                                                                                      |
+| Redirect guard     | `SafeRedirectPath`, `Redirect`                                                                                                                                                                                                                                                                                                                        |
+| Render seam        | `Renderer`, `Render`, `RenderOption`, `WithStatus`, `OOB`, `OOBHTML`, `CodeRenderFailed`                                                                                                                                                                                                                                                              |
+| Error contract     | `ErrorConfig`, `ErrorHandler`, `IsAuthError`, `ErrorStatus`, `SafeDetail`, `Refresh`, `CodeUnauthorized`, `CodeForbidden`                                                                                                                                                                                                                             |
+| Runtime and assets | `ScriptHandler`, `ScriptHandler4`, `ScriptHandlerWith`, `ScriptTag`, `ScriptTagVersioned`, `ScriptTagVersioned4`, `CDNBaseURL`, `CDNScriptTag`, `Version`, `HTMX4Version`, `ExtensionHandler`, `ExtensionsHandler`, `ExtensionVersion`, `ExtensionNames`, `ExtensionCDNScriptTag`, `ExtSSE`, `ExtIdiomorph`, `AssetETag`, `ServeAsset`, `AssetFromFS` |
 
 Every templ component satisfies `htmx.Renderer`.
 
@@ -113,7 +115,7 @@ Every templ component satisfies `htmx.Renderer`.
 | `github.com/larsartmann/go-htmx`          | repository root | `static`, `go-error-family` |
 | `github.com/larsartmann/go-htmx/htmxtest` | `htmxtest/`     | the root, `go-error-family` |
 
-The root never requires `templ`, `httputil` or `go-etag`. A test in `module_boundary_test.go` enforces the DAG. Provenance and licenses of the vendored JavaScript are in [docs/static-js.md](docs/static-js.md).
+The root never requires `templ`, `httputil` or `go-etag`. A test in `module_boundary_test.go` enforces the DAG, and it fails on a sibling require that does not name the release version, because a consumer resolves that version from the module proxy. Provenance and licenses of the vendored JavaScript are in [docs/static-js.md](docs/static-js.md).
 
 ## Migrating from `cqrs-htmx/v4/htmx`
 

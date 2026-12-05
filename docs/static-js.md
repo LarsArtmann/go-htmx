@@ -60,5 +60,8 @@ version binding.
 5. Verify, from `static/`: `GOWORK=off go test ./...` (the pin test fails on
    any byte of drift), plus `gofmt -l .`, `go vet ./...`,
    `GOWORK=off go mod tidy -diff`, and `go mod graph` staying clean.
-6. A Renovate custom manager for these version constants is planned; until
-   it lands, bumps go through this manual flow.
+6. `renovate.json` watches the four version constants and opens a pull request
+   when upstream publishes a new version. The ritual starts from that pull
+   request: it changes the constant (step 1); the bundle, the pin and the
+   table (steps 2 to 5) are done by hand in the same change, because the pin
+   test fails until the bytes match.

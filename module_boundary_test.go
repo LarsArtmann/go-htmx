@@ -1,7 +1,11 @@
 package htmx_test
 
 import (
+	"maps"
 	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -104,6 +108,119 @@ func TestReplaceDirectivesUseRelativePaths(t *testing.T) {
 			}
 		}
 	}
+}
+
+type siblingRequire struct {
+	goMod string
+	paths []string
+}
+
+// siblingRequires lists, per go.mod of this repository, the modules of the
+// same repository it requires. A consumer ignores the replace directives and
+// resolves these versions from the module proxy, so each one must be a
+// version a release of this repository tagged.
+func siblingRequires() []siblingRequire {
+	return []siblingRequire{
+		{goMod: "go.mod", paths: []string{staticPath}},
+		{goMod: "htmxtest/go.mod", paths: []string{rootPath, staticPath}},
+	}
+}
+
+func eachSiblingRequire(
+	t *testing.T,
+	visit func(goMod string, file *modfile.File, require *modfile.Require),
+) {
+	t.Helper()
+
+	found := 0
+
+	for _, sibling := range siblingRequires() {
+		file := parseGoMod(t, sibling.goMod)
+
+		for _, require := range file.Require {
+			if !slices.Contains(sibling.paths, require.Mod.Path) {
+				continue
+			}
+
+			found++
+
+			visit(sibling.goMod, file, require)
+		}
+	}
+
+	if found == 0 {
+		t.Fatalf("no sibling require found; the table in siblingRequires is stale")
+	}
+}
+
+func TestSiblingRequiresNameAReleaseVersion(t *testing.T) {
+	t.Parallel()
+
+	releaseVersion := regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
+
+	eachSiblingRequire(t, func(goMod string, _ *modfile.File, require *modfile.Require) {
+		if releaseVersion.MatchString(require.Mod.Version) {
+			return
+		}
+
+		t.Errorf(
+			"%s: requires %s at %s; a sibling require must be a release version such as v0.1.0, "+
+				"because a consumer resolves it from the module proxy and ignores the replace directive",
+			goMod,
+			require.Mod.Path,
+			require.Mod.Version,
+		)
+	})
+}
+
+func TestSiblingRequiresShareOneVersion(t *testing.T) {
+	t.Parallel()
+
+	versions := map[string]bool{}
+
+	eachSiblingRequire(t, func(_ string, _ *modfile.File, require *modfile.Require) {
+		versions[require.Mod.Version] = true
+	})
+
+	if len(versions) > 1 {
+		t.Errorf(
+			"the sibling requires name %d versions, %v; a release is one version for all three modules (design record D12)",
+			len(versions),
+			slices.Sorted(maps.Keys(versions)),
+		)
+	}
+}
+
+func TestEverySiblingRequireHasItsRelativeReplace(t *testing.T) {
+	t.Parallel()
+
+	eachSiblingRequire(t, func(goMod string, file *modfile.File, require *modfile.Require) {
+		if !replacedBySiblingDirectory(t, goMod, file, require.Mod.Path) {
+			t.Errorf(
+				"%s: requires %s without a relative replace to its directory; "+
+					"the local build would resolve the version from the proxy before the tag exists",
+				goMod,
+				require.Mod.Path,
+			)
+		}
+	})
+}
+
+func replacedBySiblingDirectory(t *testing.T, goMod string, file *modfile.File, path string) bool {
+	t.Helper()
+
+	for _, replace := range file.Replace {
+		if replace.Old.Path != path || replace.New.Version != "" ||
+			filepath.IsAbs(replace.New.Path) {
+			continue
+		}
+
+		target := parseGoMod(t, filepath.Join(filepath.Dir(goMod), replace.New.Path, "go.mod"))
+
+		return target.Module != nil && target.Module.Mod.Path == path
+	}
+
+	return false
 }
 
 func assertRootRequiresNoneOf(t *testing.T, forbidden []string) {

@@ -49,7 +49,7 @@
           # nixpkgs' go_1_27 IS this version at the locked nixpkgs rev. The
           # check turns a lock bump that would silently move it into an
           # explicit error, so this pin and the CI pin can only move together.
-          toolchainVersion = "1.27.3";
+          toolchainVersion = "1.27.4";
           goPkg =
             let
               candidate = pkgs.go_1_27;
@@ -80,7 +80,7 @@
           # directory on purpose: buildflow's nix-hash-fix maps
           # `<module>VendorHash` to that module's go.sum when it looks for
           # stale hashes.
-          htmxtestVendorHash = "sha256-2v/49ZgPFn2t9ZWPtCOSoKe5I5kWotGZE4rH3Rv9SE8=";
+          htmxtestVendorHash = "sha256-UwIZoIzcvNZSY98u/0+hzzIwe2+gc17/TAjL0pRNkDQ=";
 
           maintainer = {
             name = "Lars Artmann";
@@ -332,10 +332,19 @@
               fi
 
               # 4. Replace directives must be relative: an absolute path
-              #    breaks every other checkout and every sandbox.
+              #    breaks every other checkout and every sandbox. And a
+              #    require of a module of this repository must name a
+              #    release version: a consumer ignores the replace
+              #    directives and resolves it from the module proxy.
+              #    Third-party requires may legitimately use pseudo-versions.
               echo "== test: replace directive audit"
               if grep -n 'replace.*=>/' go.mod static/go.mod htmxtest/go.mod; then
                 echo "absolute path in a replace directive; use relative paths only" >&2
+                exit 1
+              fi
+              if grep -nE 'larsartmann/go-htmx(/static|/htmxtest)? v(0[.]0[.]0([[:space:]]|$)|[0-9.]+-)' \
+                go.mod static/go.mod htmxtest/go.mod; then
+                echo "a require of a module of this repository names a placeholder or pseudo-version; name the release version" >&2
                 exit 1
               fi
             '';

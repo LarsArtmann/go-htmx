@@ -229,6 +229,16 @@ var _ = Describe("Asset handlers", func() {
 			`<script src="/htmx.js?v&x=1&v=`+htmx.Version+`"></script>`,
 		),
 		Entry(
+			"ScriptTagVersioned4 pins the htmx 4 version",
+			htmx.ScriptTagVersioned4("/htmx4.js"),
+			`<script src="/htmx4.js?v=`+htmx.HTMX4Version+`"></script>`,
+		),
+		Entry(
+			"ScriptTagVersioned4 replaces an existing v and keeps a fragment",
+			htmx.ScriptTagVersioned4("/htmx4.js?v=0.0.1#main"),
+			`<script src="/htmx4.js?v=`+htmx.HTMX4Version+`#main"></script>`,
+		),
+		Entry(
 			"CDNScriptTag uses the embedded version on empty input",
 			htmx.CDNScriptTag(""),
 			`<script src="`+htmx.CDNBaseURL+`@`+htmx.Version+`"></script>`,

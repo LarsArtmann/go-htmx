@@ -2,6 +2,10 @@
 
 Date: 2026-12-03
 
+Amended 2026-12-04: the sibling requires name the release version from the
+first release on, three tests enforce it, and the release model is recorded as
+design decision D15 in `docs/design/render-and-error-contract.md`.
+
 This ADR mirrors go-datastar's `docs/adr/002-multi-module-split.md` (repo
 go-datastar): same DAG shape, same replace discipline, same lockstep tagging.
 
@@ -32,12 +36,14 @@ zero Go dependencies for consumers who only want the asset (go-datastar ADR
   `go-htmx/static => ./static`; htmxtest replaces `go-htmx => ..`
   (`go.mod`, `htmxtest/go.mod`). Absolute paths are forbidden: they break every
   other checkout (go-datastar ADR 002, rule 1).
-- **Real versions for consumers.** `require` lines carry published versions;
-  the replaces are local-only developer convenience and never shipped. Until
-  the first release the sibling requires are placeholders (`v0.0.0` for the
-  root, a zero pseudo-version for `static`) (plan
-  D1; go-datastar ADR 002, "The require versions are the compatibility
-  contract; the replaces are the developer convenience").
+- **Real versions for consumers.** `require` lines carry published versions,
+  from the first release on: a consumer ignores the replaces and resolves
+  these versions from the module proxy, so a placeholder would break every
+  `go get` (amended 2026-12-04; the original text allowed placeholders until
+  the first release). The replaces stay in the published `go.mod` files and
+  do no harm there, because only a main module's own replaces apply
+  (go-datastar ADR 002, "The require versions are the compatibility
+  contract; the replaces are the developer convenience"; design record D15).
 - **Lockstep per-module tags.** One release cuts `vX.Y.Z`, `static/vX.Y.Z` and
   `htmxtest/vX.Y.Z` on the same commit (plan section 1, errata row on flat
   tags, and the D1 correction). A submodule resolves only from its own
@@ -56,12 +62,15 @@ comment or a replace target cannot false-positive:
 - `TestStaticModuleRequiresNothing`
 - `TestHtmxtestRequiresRoot`
 - `TestReplaceDirectivesUseRelativePaths`
+- `TestSiblingRequiresNameAReleaseVersion`
+- `TestSiblingRequiresShareOneVersion`
+- `TestEverySiblingRequireHasItsRelativeReplace`
 
 ## Consequences
 
-- Version bumps of siblings are two steps: tag the sibling, then bump the
-  `require` version in dependents; the `GOWORK=off` per-module build is the
-  real guard against require-version drift (go-datastar ADR 002,
-  Consequences).
+- A release is one step: `go mod edit -require=...@vX.Y.Z` on the three
+  sibling requires, then the three tags on one commit. The `GOWORK=off`
+  per-module build does not guard the require versions, because the replaces
+  hide them; the three sibling tests do.
 - A fourth module follows the pattern mechanically: new `go.mod`, `use` entry,
   sibling replaces, a lockstep tag prefix, a row in the boundary tests.

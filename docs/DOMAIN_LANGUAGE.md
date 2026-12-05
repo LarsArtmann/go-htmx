@@ -31,7 +31,8 @@ one with `WithHistoryRestore` (plan T13.2).
 
 The full document. `Render(w, r, page, fragment Renderer, opts ...RenderOption)`
 writes it for a plain browser request, a boosted navigation, or a history
-restore, buffered so a failed render never leaks a half page (design doc, D6).
+restore, buffered so a failed render writes nothing at all and comes back as
+an error coded `htmx_render_failed` for the handler to answer (design doc, D6).
 
 ### Fragment
 
@@ -74,9 +75,18 @@ ported from `cqrs-htmx/notify.go:10,16`).
 
 ### Flash
 
-The page region that shows the safe detail of a failed HTMX request;
+The page region that shows the detail of a failed HTMX request;
 `ErrorConfig.FlashTarget` (default `#flash`) names it, `FlashSwap` (default
 `innerHTML`) says how it swaps (design doc, D7 section).
+
+### Detail
+
+The text a reader sees for an error: the body of the flash and, when
+`ErrorConfig.Page` is nil, of the browser response. `SafeDetail(err)` is the
+default rule, the error's own message for a client fault and a public
+sentence for a server fault (`The page could not be displayed. Reload the
+page.` for a failed render); `ErrorConfig.Detail` replaces the wording, per
+error code or per language (design doc, D7 and D14).
 
 ## Error Contract
 
@@ -114,6 +124,13 @@ The three modules of the DAG `static -> root -> htmxtest` (ADR 0002):
 `static` embeds the runtime with zero requires, the root is the protocol
 package `htmx`, `htmxtest` is the consumer test kit, enforced by
 `module_boundary_test.go`.
+
+### Release version
+
+The one version all three modules of a release share. Each `go.mod` names its
+siblings at that version, next to a relative `replace` that keeps the
+repository's own builds local; a consumer resolves the version from the module
+proxy and never sees the `replace` (ADR 0002, design doc D12 and D15).
 
 ## Say this, not that
 

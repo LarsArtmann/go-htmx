@@ -49,7 +49,7 @@ func TestSafeRedirectPath(t *testing.T) {
 		{"fragment only", "#section", "", false},
 		{"query only", "?foo=bar", "", false},
 		{"userinfo URL", "http://user@host", "", false},
-		{"unparseable", "://\x00bad", "", false},
+		{"unparsable", "://\x00bad", "", false},
 		{"traversal after a segment", "/a/../../../b", "", false},
 		{"mailto scheme", "mailto:x@y", "", false},
 		{"encoded dot-dot", "/%2e%2e/x", "", false},

@@ -17,7 +17,7 @@ Short- and mid-term work. Status: `[ ]` open. A row whose fix lands in another r
 
 ## Other repositories
 
-- [ ] (repo: dnsblockd) T14: migrate the helper in `internal/server/admin/admin.go` to this library, from `docs/planning/2026-12-06_T14-dnsblockd-runbook.md`, in a clone on a quiet box. It is a flake-coordinated dependency (two flake inputs, the lock, the vendor hash, `check-lockstep`, VM tests in `nix flake check`). It brings a behaviour change: a boosted navigation gets the full page from `htmx.Render` where the local helper sent the fragment. Record the closure delta (2248 lines of `go mod graph` before) and write `docs/migration-from-hand-rolled.md` here.
+- [ ] (repo: dnsblockd) T14: migrate the helper in `internal/server/admin/admin.go` to this library, from `docs/planning/2026-12-06_T14-dnsblockd-runbook.md`, in a clone on a quiet box. It is a flake-coordinated dependency (two flake inputs, the lock, the vendor hash, `check-lockstep`, VM tests in `nix flake check`). It brings a behaviour change: a boosted navigation gets the full page from `htmx.Render` where the local helper sent the fragment. Record the closure delta (2248 lines of `go mod graph` before), write `docs/migration-from-hand-rolled.md` here, and correct the runbook where the first build disagrees with it.
 - [ ] (repo: go-appkit) Pointer row in `docs/agents/module-details.md`, anchored on the committed version of the file, once another session stops rewriting it.
 - [ ] (repo: templ-components) The commit `edd34854` says the `htmx` module "embeds the script bundle; it is not the vocabulary". Read the module's exports and correct the sentence if it is wrong.
 - [ ] (repo: cqrs-htmx) Run `nix run .#test` and `nix run .#check-modules` on `f89de52a` or its successor; only the root module race tests and the two layer gates ran.
@@ -38,3 +38,4 @@ Short- and mid-term work. Status: `[ ]` open. A row whose fix lands in another r
 - [ ] Branch protection on `master` with `CI` and `nix` required; gitleaks and codespell jobs in CI, or a note in `AGENTS.md` that buildflow owns them locally.
 - [ ] `docs/static-js.md`: read the ritual once Renovate opens its first pull request, and correct it if the pull request does more than bump the constant.
 - [ ] Read the plan's mermaid graph and the HTML brief in a browser once one is available.
+- [ ] After the next release, `meta enrich` again; give the project a domain in meta.

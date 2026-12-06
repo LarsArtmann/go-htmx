@@ -80,7 +80,7 @@
           # directory on purpose: buildflow's nix-hash-fix maps
           # `<module>VendorHash` to that module's go.sum when it looks for
           # stale hashes.
-          htmxtestVendorHash = "sha256-QpI6mhTvOMXyXFMrtwU0WpPH2hmlO3QmEST9IXMAyv0=";
+          htmxtestVendorHash = "sha256-k7GVMWxV7NgmoDOapKlbMhaoEi8aYPEsk/rduPnt9NI=";
 
           maintainer = {
             name = "Lars Artmann";

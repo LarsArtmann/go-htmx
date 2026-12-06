@@ -43,14 +43,10 @@ func Redirect(responseWriter http.ResponseWriter, r *http.Request, path string) 
 // string survives (the predecessor of this guard returned only the cleaned
 // path and silently dropped it).
 func SafeRedirectPath(raw string) (string, bool) {
-	if raw == "" || raw[0] != '/' {
-		return "", false
-	}
-
-	// A second leading slash makes the target scheme-relative: browsers skip
-	// any run of slashes, so "///evil.com" leaves the origin while url.Parse
-	// still reports an empty host.
-	if strings.HasPrefix(raw, "//") {
+	// A second leading slash or backslash makes the target scheme-relative:
+	// browsers skip any run of slashes, so "///evil.com" leaves the origin
+	// while url.Parse still reports an empty host.
+	if raw == "" || raw[0] != '/' || strings.HasPrefix(raw, "//") || strings.HasPrefix(raw, `/\`) {
 		return "", false
 	}
 

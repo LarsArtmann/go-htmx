@@ -6,6 +6,11 @@ follows [Keep a Changelog](https://keepachangelog.com), versions follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `SafeRedirectPath`: the check for a leading slash and the check for a second slash or backslash read as one expression. Behaviour is unchanged; the two-step form raised CodeQL's `go/bad-redirect-check` alert on v0.1.0.
+
+
 ## [0.1.0] - 2026-12-06
 
 First cut. Three modules on one commit, tagged `v0.1.0`,

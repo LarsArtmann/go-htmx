@@ -173,7 +173,7 @@ All of it is uncommitted on top of `efb3cb0`.
 7. ~~Push `master` to the new public repository~~ done at `cc7f3f4` (pushed 2026-12-06)
    `LarsArtmann/go-htmx` (description and topics like go-datastar: go, htmx,
    hypermedia, http, server-rendered).
-8. ~~Watch CI: test matrix, workspace (docspec, `go.work` checks, require~~ done on 2026-12-06 for CI, nix and actionlint, green on `cc7f3f4`; CodeQL and coverage created no run on the first push and get a manual trigger in the next commit
+8. ~~Watch CI: test matrix, workspace (docspec, `go.work` checks, require~~ done on 2026-12-06 for CI, nix and actionlint, green on `cc7f3f4`; CodeQL and coverage created no run on the first push and ran green on `b71470c` after both workflows gained a manual trigger
    audit), lint matrix, erraudit, govulncheck, actionlint, CodeQL, coverage,
    nix. Fix what is red; push until the release commit is green.
 9. ~~Cut `v0.1.0`, `static/v0.1.0` and `htmxtest/v0.1.0` on the green commit,~~ done on 2026-12-06: three annotated tags on `cc7f3f4`, pushed
@@ -184,10 +184,10 @@ All of it is uncommitted on top of `efb3cb0`.
 12. ~~Fetch the three modules on pkg.go.dev.~~ done on 2026-12-06 for the root module (pkg.go.dev lists v0.1.0); the two sub-modules were not checked
 13. ~~`meta set --project go-htmx` (tags `lib`, importance 60), then~~ done on 2026-12-06: meta tag lib, importance 60, version v0.1.0 recorded
     `meta enrich --project go-htmx`.
-14. Confirm the `coverage` orphan branch and its badge file.
-15. Post-release commit: the `FEATURES.md` rows, the `AGENTS.md` gotcha that
+14. ~~Confirm the `coverage` orphan branch and its badge file.~~ done on 2026-12-06: the coverage workflow ran green on `b71470c`; the badge reads 98.9 percent
+15. ~~Post-release commit: the `FEATURES.md` rows, the `AGENTS.md` gotcha that~~ done at `b71470c`
     the remote now exists, the plan log row for T09.
-16. Final annotations: the release and sibling items of the five reports
+16. ~~Final annotations: the release and sibling items of the five reports~~ done at `b71470c`: 84 final verdicts; this verdict closes the last one
     with their hashes; `docs-gates freshness` and `--audit-all` green.
 17. ~~T16 in cqrs-htmx: freeze note, `htmx/parity_test.go`, v5 roadmap row,~~ done in cqrs-htmx at `f89de52a`
     ADR-0062 errata; commit there with pathspecs only (nine dirty files of

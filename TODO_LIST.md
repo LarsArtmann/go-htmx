@@ -5,7 +5,6 @@ Short- and mid-term work. Status: `[ ]` open. A row whose fix lands in another r
 ## Release
 
 - [ ] Cut `v0.2.0` after T14 lands: bump the three sibling requires with `go mod edit -require` (`docs/version.md`).
-- [ ] Confirm the `coverage` orphan branch and its badge file after the first run of the coverage workflow (`.github/workflows/coverage.yml`).
 
 ## Correctness and parity
 

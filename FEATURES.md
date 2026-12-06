@@ -40,12 +40,12 @@ Honest inventory by status.
 
 ## Tooling
 
-| Feature                                                                                        | Status                                                                                      |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| BuildFlow gate, `.golangci.yml`, flake with three packages and a format check                  | DONE                                                                                        |
-| Workflows: CI (test, lint, docspec, erraudit, govulncheck), coverage, nix, actionlint, CodeQL  | DONE (CI, nix and actionlint green on `cc7f3f4`; coverage and codeql have a manual trigger) |
-| README gate: `TestDocspec` type-checks every Go block of `README.md` against the real packages | DONE                                                                                        |
-| Fuzzing workflow                                                                               | WORTH CONSIDERING                                                                           |
+| Feature                                                                                        | Status                                   |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| BuildFlow gate, `.golangci.yml`, flake with three packages and a format check                  | DONE                                     |
+| Workflows: CI (test, lint, docspec, erraudit, govulncheck), coverage, nix, actionlint, CodeQL  | DONE (every workflow green on `b71470c`) |
+| README gate: `TestDocspec` type-checks every Go block of `README.md` against the real packages | DONE                                     |
+| Fuzzing workflow                                                                               | WORTH CONSIDERING                        |
 
 ## Documentation
 

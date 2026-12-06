@@ -143,7 +143,7 @@ about the current tree.
 ~~16. Rewrite `TODO_LIST.md`: close the 14 rows of the 11:51 report and this session's.~~ done at `efb3cb0`
 17. ~~Plan log: correct the T20 row (lines 563 to 564), add the rows for 12-04.~~ done at `cc7f3f4`
 ~~18. `docs/index.md`: the row for this report.~~ done at `efb3cb0`
-19. `docs-gates freshness` and `audit-all` green.
+19. ~~`docs-gates freshness` and `audit-all` green.~~ done at `b71470c`; the battery is green in the commit that carries this verdict
 ~~20. actionlint, `buildflow -s securitymd`, `stack-drift-check.sh`, `buildflow -s codespell`.~~ done at `efb3cb0`
 ~~21. `gitleaks detect --redact` over the git history, not `--no-git`: the whole history goes public.~~ done at `efb3cb0`
 ~~22. Coverage per module, re-measured on the final tree.~~ done at `efb3cb0`
@@ -165,7 +165,7 @@ about the current tree.
 38. ~~Fleet lesson for crush-config: go-release and go-modularize forbid replaces in a published `go.mod`, go-datastar ships with them and resolves; one rule is needed.~~ done in crush-config at `30e7635`: the replace rule and the vendor hash lesson
 ~~39. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
 ~~40. `triggerEnvelopeOverhead`: 5 instead of 7, or a comment that says why 7.~~ done at `efb3cb0`
-41. Confirm the `coverage` orphan branch appears after the first push.
+41. ~~Confirm the `coverage` orphan branch appears after the first push.~~ done on 2026-12-06: the coverage workflow ran green on `b71470c`; the badge reads 98.9 percent
 ~~42. Decide Ginkgo in `htmxtest`; decide B10 (`loading-states` in `static`).~~ **→ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions); the loading-states question is routed to ROADMAP.md Waves row B10**
 43. ~~O4: meta tags and importance.~~ decided on 2026-12-05: meta tag lib, importance 60
 44. ~~Flash-provider lesson in the crush-config lessons file.~~ resolved on 2026-12-06: the lessons file already carried that lesson six times, nothing was added

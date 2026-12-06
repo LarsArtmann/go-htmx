@@ -146,7 +146,7 @@ the CI flags, per module; govulncheck.
 ~~12. Coverage per module, measured on the final tree.~~ done at `efb3cb0`
 ~~13. `TODO_LIST.md` rewrite: the done and stale rows go, the open ones stay.~~ done at `efb3cb0`
 14. ~~Plan log: correct the T20 row, add the rows for 12-04.~~ done at `cc7f3f4`
-15. Annotate the 11:51 and 15:55 reports; `docs-gates freshness` and
+15. ~~Annotate the 11:51 and 15:55 reports; `docs-gates freshness` and~~ done at `b71470c`: both reports annotated; the battery is green in the commit that carries this verdict
 `--audit-all` green.
 ~~16. Read-only drift checks: ADR 0001, ADR 0003, ADR 0004, `htmxtest/README.md`,~~ done at `efb3cb0`
 `htmxtest/doc.go`, `docs/static-js.md`.
@@ -181,7 +181,7 @@ and a line-by-line read of the ported files.
 ~~34. `triggerEnvelopeOverhead`: 5 instead of 7, or a comment that says why 7.~~ done at `efb3cb0`
 ~~35. A trigger set before a failed `Render` stays on the error response:~~ done at `efb3cb0`
 document it, or clear it in the error handler.
-36. Confirm the `coverage` orphan branch after the first push.
+36. ~~Confirm the `coverage` orphan branch after the first push.~~ done on 2026-12-06: the coverage workflow ran green on `b71470c`; the badge reads 98.9 percent
 ~~37. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
 ~~38. `ROADMAP.md`: `loading-states` in `static` (B10), the website, the demo~~ done at `d6581a1`
 video and a `go-htmx` skill after v0.2.0.

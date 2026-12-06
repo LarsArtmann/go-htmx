@@ -207,7 +207,7 @@ documented `nolint`, or a `sync.OnceValue`.
 25. ~~`docs/version.md` link from the README install section.~~ done at `cc7f3f4`
 ~~26. `CODE_OF_CONDUCT` and `SUPPORT` files.~~ done at `e6a3ba2`
 ~~27. Update `docs/static-js.md` step 6 after the first Renovate run.~~ done at `efb3cb0`
-28. Coverage badge: confirm the workflow's output path once CI runs.
+28. ~~Coverage badge: confirm the workflow's output path once CI runs.~~ done on 2026-12-06: the coverage workflow ran green on `b71470c`; the badge reads 98.9 percent
 29. ~~Add a CHANGELOG entry for v0.1.0 on the release (the file has it under~~ done at `cc7f3f4` (the date follows the tag day)
 0.1.0 already; check the date when the tag is cut).
 ~~30. `go mod tidy` in all three modules once more before the tag, then the~~ done at `efb3cb0`

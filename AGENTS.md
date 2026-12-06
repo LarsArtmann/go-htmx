@@ -34,7 +34,7 @@ nix flake check            # the three packages and the format check
 
 CI pins Go 1.27.4 and golangci-lint v2.14.0 (`GOLANGCI_VERSION` in `.github/workflows/ci.yml`); the local golangci-lint may be newer. Do not run `golangci-lint --fix`, `gofmt`, `dprint` or `go mod tidy` by hand: run `buildflow`.
 
-A stale vendor hash in `flake.nix` is repaired with `buildflow -s nix-hash-fix --fix`, never by hand. The flake reads tracked files only, so stage first (`git add -A`). `htmxtestVendorHash` also moves with every edit to the root's non-test `.go` files (the comment in `flake.nix` says why), and the single-step `nix-hash-fix` maps the attribute to `htmxtest/go.sum`, so it does not see a root edit: run `nix flake check` after the last Go edit, and a full `buildflow --fix` repairs the hash.
+A stale vendor hash in `flake.nix` is repaired with `buildflow -s nix-hash-fix --fix`, never by hand. The flake reads tracked files only, so stage first (`git add -A`). `htmxtestVendorHash` also moves with every edit to the root's non-test `.go` files (the comment in `flake.nix` says why), and the single-step `nix-hash-fix` maps the attribute to `htmxtest/go.sum`, so it does not see a root edit: run `nix flake check` after the last Go edit; a full `buildflow --fix` repairs the hash, and so does a failed `nix build` of the `goModules` output followed by the single step.
 
 ## Conventions
 

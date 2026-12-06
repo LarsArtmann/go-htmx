@@ -133,7 +133,7 @@ Environment, not caused here: the editor's linter reported "parallel golangci-li
 ~~4. `nix flake check` against the current `htmxtestVendorHash`.~~ done at `34027cc`
 5. ~~Write the plan log rows: correct T20, add this session's two rows.~~ done at `cc7f3f4`
 ~~6. Rewrite `TODO_LIST.md`: close the 14 rows this session finished, add the open ones from section b).~~ done at `efb3cb0`
-7. `docs-gates run` over the repo.
+7. ~~`docs-gates run` over the repo.~~ done at `b71470c`; the battery is green in the commit that carries this verdict
 ~~8. `nix run .#test` once, as the CI matrix would.~~ done at `efb3cb0`
 9. ~~Re-measure coverage per module and record it.~~ done on 2026-12-05: 99.3, 100.0 and 97.5 percent, recorded in the 20:19 report
 ~~10. Record the nixpkgs input warnings in `AGENTS.md` as a deliberate non-fix, or bump `flake.lock`.~~ done at `efb3cb0`
@@ -161,7 +161,7 @@ Environment, not caused here: the editor's linter reported "parallel golangci-li
 32. ~~Flash-provider lesson in the crush-config lessons file.~~ resolved on 2026-12-06: the lessons file already carried that lesson six times, nothing was added
 ~~33. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
 ~~34. Look at the plan's mermaid PNG once, or drop it.~~ **→ no image file exists; the plan carries a mermaid block, which needs a browser to render**
-35. Coverage badge: confirm the `coverage` orphan branch appears after the first push to master.
+35. ~~Coverage badge: confirm the `coverage` orphan branch appears after the first push to master.~~ done on 2026-12-06: the coverage workflow ran green on `b71470c`; the badge reads 98.9 percent
 36. ~~`README.md`: a short "htmx 4" note says how `ScriptHandler4` is mounted; add an example test for it.~~ done at `efb3cb0`
 ~~37. `docs/version.md`: add the release checklist link once a release checklist exists in this repo.~~ **→ the release process lives in CONTRIBUTING.md, which docs/version.md links; there is no separate checklist**
 ~~38. Consider `triggerEnvelopeOverhead` = 5, or a comment that says why it reserves 7.~~ done at `efb3cb0`

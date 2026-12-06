@@ -21,6 +21,7 @@ on:
       - "static/*.min.js"
       - "static/ext/*.min.js"
       - "htmxtest/testdata/**"
+  workflow_dispatch:
 
 permissions:
   contents: write

@@ -180,35 +180,35 @@ Sorted by impact first.
 `response.go`, `redirect.go`, `notify.go`, `middleware.go`,
 `method_override.go`, `scope.go`; write the symbol diff into the plan log.
 ~~3. Confirm or flip the four design defaults (O2).~~ done at `efb3cb0`
-4. Cut local tags `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` on the commit.
+4. ~~Cut local tags `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` on the commit.~~ done on 2026-12-06: three annotated tags on `cc7f3f4`, pushed
 ~~5. Decide the `Render` contract: writes or returns, not both.~~ done at `efb3cb0`
 ~~6. Give the render failure its own public sentence in `SafeDetail`.~~ done at `efb3cb0`
 ~~7. Decide whether the `htmxtest` vendor hash tax is accepted, or the flake~~ decided on 2026-12-04: accepted; buildflow -s nix-hash-fix --fix repairs the hash (AGENTS.md)
 vendors differently (O5 for the BuildFlow side).
 ~~8. Triage the 72 buildflow warnings: fix or record.~~ done at `efb3cb0`
-9. Create the remote (O1), push, watch the first CI run.
-10. `go list -m` for both tags on the proxy; build a scratch consumer.
+9. ~~Create the remote (O1), push, watch the first CI run.~~ done on 2026-12-06: the repository exists and `cc7f3f4` is pushed
+10. ~~`go list -m` for both tags on the proxy; build a scratch consumer.~~ done on 2026-12-06: the proxy lists v0.1.0 for the three modules; a scratch consumer per module builds and tests against them
 ~~11. Bump `htmxtest/go.mod` to the real root version; write the release~~ done at `efb3cb0`
 checklist line that says so.
 ~~12. Write `docs/version.md` (lockstep per-module tags).~~ done at `e6a3ba2`
 ~~13. Run golangci-lint v2.14.0 with a fresh cache.~~ done at `e6a3ba2`
 ~~14. Re-run `nix flake check` and the CI-flag erraudit after the last edits.~~ done at `e6a3ba2`, `34027cc`
-15. `meta enrich --project go-htmx` once the tags exist.
-16. Decide the `meta` tags and importance (O4).
-17. Pointer rows in templ-components, go-appkit, go-service-template (O5).
-18. T16: parity test in cqrs-htmx (O1, O5).
+15. ~~`meta enrich --project go-htmx` once the tags exist.~~ done on 2026-12-06: meta enrich recorded version v0.1.0
+16. ~~Decide the `meta` tags and importance (O4).~~ decided on 2026-12-05: meta tag lib, importance 60
+17. ~~Pointer rows in templ-components, go-appkit, go-service-template (O5).~~ done in templ-components at `edd34854` and in go-service-template at `de599df`; go-appkit stays open in TODO_LIST
+18. ~~T16: parity test in cqrs-htmx (O1, O5).~~ done in cqrs-htmx at `f89de52a`
 19. ~~T14: dnsblockd migration (O1, O5).~~ → routed to TODO_LIST Other repositories "(repo: dnsblockd) T14" row
-20. Verify the three cqrs-htmx suspects with a failing test each, then file.
+20. ~~Verify the three cqrs-htmx suspects with a failing test each, then file.~~ done on 2026-12-06: filed as cqrs-htmx issues 51, 52 and 53, each with its failing test
 ~~21. Example test for every README snippet.~~ done at `efb3cb0`
 ~~22. Recorder-only `Serve` variant so examples need no `noopTB`.~~ done at `e6a3ba2`
 ~~23. Decide Ginkgo or stdlib for `htmxtest` consumers.~~ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions)
 ~~24. Turn `embeddedExtensions()` back into a package-level value behind a~~ done at `e6a3ba2`
 documented `nolint`, or a `sync.OnceValue`.
-25. `docs/version.md` link from the README install section.
+25. ~~`docs/version.md` link from the README install section.~~ done at `cc7f3f4`
 ~~26. `CODE_OF_CONDUCT` and `SUPPORT` files.~~ done at `e6a3ba2`
 ~~27. Update `docs/static-js.md` step 6 after the first Renovate run.~~ done at `efb3cb0`
 28. Coverage badge: confirm the workflow's output path once CI runs.
-29. Add a CHANGELOG entry for v0.1.0 on the release (the file has it under
+29. ~~Add a CHANGELOG entry for v0.1.0 on the release (the file has it under~~ done at `cc7f3f4` (the date follows the tag day)
 0.1.0 already; check the date when the tag is cut).
 ~~30. `go mod tidy` in all three modules once more before the tag, then the~~ done at `efb3cb0`
 drift check.
@@ -224,10 +224,10 @@ buildflow warns about; not this repo, but it slows every gate run.
 ~~38. B5 URL list-state plan.~~ → routed to ROADMAP Waves B5 row
 ~~39. B6: the cqrs-htmx v5 cutover (delete `htmx/` and `htmx_reexport.go`, port the render family; ROADMAP row B6).~~ → routed to ROADMAP Waves B6 row
 ~~40. B7, B8 templ-components v2 and the client error listener.~~ → routed to ROADMAP Waves rows B7 and B8
-41. Correct the T20 row in the plan log to match what was actually re-run.
+41. ~~Correct the T20 row in the plan log to match what was actually re-run.~~ done at `cc7f3f4`
 ~~42. Reduce the plan's mermaid artifacts or drop them.~~ kept: the plan carries one mermaid block, its execution graph; there is no image file to drop
 ~~43. Add the stack drift check to CI so T01 stays true.~~ resolved: TestRootModuleRequiresOnlyApprovedFirstPartyModules is the CI gate of the dependency policy; the skill script stays a local check
-44. Record the flash-provider lesson in the crush-config lessons file.
+44. ~~Record the flash-provider lesson in the crush-config lessons file.~~ resolved on 2026-12-06: the lessons file already carried that lesson six times, nothing was added
 ~~45. A `CONTRIBUTING.md` written for this repo (the buildflow-generated one~~ done at `e6a3ba2`
 names the wrong commands: `golangci-lint run` directly).
 ~~46. Decide the `htmxtest` module's license header and `meta license` entry.~~ decided: no license header comments (the MIT LICENSE file is the license); meta get has no license field

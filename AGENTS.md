@@ -62,7 +62,7 @@ One line each; the reasons and flip costs are in `docs/design/render-and-error-c
 
 ## Gotchas
 
-- The remote is the public repository `github.com/LarsArtmann/go-htmx` (owner question O1, answered 2026-12-04). Nothing resolves from the proxy until the tags are pushed, and a tag is immutable once the proxy fetched it: never move or re-create one.
+- The remote is the public repository `github.com/LarsArtmann/go-htmx`. `v0.1.0`, `static/v0.1.0` and `htmxtest/v0.1.0` were pushed on 2026-12-06, on `cc7f3f4`. A tag is immutable once the proxy fetched it: never move or re-create one, a fix is a new version.
 - A sibling require at a placeholder version (`v0.0.0`, `v0.0.0-00010101000000-000000000000`) breaks every consumer `go get`, and no local gate sees it because the `replace` hides it. Found on 2026-12-04, one tag away from a broken `v0.1.0`; the boundary tests and the require audits fail on it since.
 - A command run with `GOFLAGS=-mod=mod` in the root, even `go doc`, adds module-graph lines to `go.sum`; the tidy check of CI fails on them. Repair with `GOWORK=off go mod tidy` in that module and verify with `go mod tidy -diff`.
 - Set `Hx-*` response headers before `Render`: it writes the body, a header set afterwards never leaves a real server, and `httptest` cannot tell the difference. `ErrorHandler` removes every `Hx-*` header set before the failure, so a trigger or a URL change never rides an error answer.
@@ -73,6 +73,9 @@ One line each; the reasons and flip costs are in `docs/design/render-and-error-c
 - A fleet-wide `buildflow update` (the `pma run` over every repository) rewrites `flake.lock`. When the new nixpkgs moves `go_1_27`, the flake's pin assertion (`toolchainVersion` in `flake.nix`) fails every nix target until `toolchainVersion` and every `go-version` in `.github/workflows` move to the same patch. On 2026-12-05 that moved the pin from 1.27.3 to 1.27.4.
 - The editor's language server shows stale errors for this repository (`undefined: SafeRedirectPath`, `parallel golangci-lint is running`). They are not the verdict. The verdict is the pinned lint run, per module: `GOLANGCI_LINT_CACHE=<a fresh directory> GOWORK=off go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 run ./... --timeout 10m`
 - Annotating a status report: `go run ./assets/annotate.go status-items <report> <spec>` (run inside the docs-health skill directory) reads a TAB-separated spec of `key<TAB>verdict` lines, and the verdict is the rendered text itself (`done at` and a hash in backticks, or an arrow and `routed to ...`); the marker letter form (`h:<hash>`) lands literally. Always run it with `--verify` first and read every matched line.
+- GitHub enables Dependabot version updates by itself on a new public repository: two pull requests opened within a minute of the first push. `renovate.json` covers only the four script versions, so the two do not overlap.
+- On the very first push of the repository, `codeql` and `coverage` created no run although their path filters matched, while `CI`, `nix` and `actionlint` ran. Both workflows have `workflow_dispatch` now, so a scan or the coverage badge can be rebuilt by hand.
+- The `pma` auto-commit daemon commits within seconds in some repositories of the fleet (seen in crush-config and dnsblockd on 2026-12-06), and a pre-commit hook re-stages the working copy of a file even when the commit is built in a private index. To change a file another session has open: work from a separate worktree or clone, and commit the blob, not the working copy.
 
 ## BuildFlow findings that stay
 
@@ -87,7 +90,6 @@ One line each; the reasons and flip costs are in `docs/design/render-and-error-c
 | `art-dupl`                  | 2     | two similar blocks in the table-driven specs of `method_override_test.go`                                                                                                                                                                     |
 | `erraudit` (htmxtest)       | 2     | `Render` in `htmxtest/render.go` returns a bare `error`, like the `htmx.Renderer` interface it mirrors                                                                                                                                        |
 | `go-auto-upgrade`           | 4     | suggests `samber/lo` for two loops of `docspec_test.go` and `lo.FromPtr` for the nil guard in `render.go`. `samber/lo` is not a dependency; the guard keeps the Corruption wrap explicit                                                      |
-| `lychee`                    | 1     | the pkg.go.dev badge link answers 404 until the first release is published                                                                                                                                                                    |
 | run time                    | 1     | the full run takes about 100 s against a budget of 60 s; the nix build verification dominates                                                                                                                                                 |
 
 ## Related repositories

@@ -158,56 +158,56 @@ All of it is uncommitted on top of `efb3cb0`.
 
 ## f) NEXT, IN ORDER
 
-1. Commit B: `check-rows` on the three annotated reports, dprint, then
+1. ~~Commit B: `check-rows` on the three annotated reports, dprint, then~~ done at `cc7f3f4`
    commit the annotations, the plan log rows and the README link.
-2. Apply the two verified specs for the older reports (`b-12-03.spec`,
+2. ~~Apply the two verified specs for the older reports (`b-12-03.spec`,~~ done at `cc7f3f4`
    `b-01-06.spec`), then `check-rows`, dprint, `docs-gates freshness` and
    `--audit-all`.
-3. `AGENTS.md`: correct the two BuildFlow rows and the `vendorHash`
+3. ~~`AGENTS.md`: correct the two BuildFlow rows and the `vendorHash`~~ done at `cc7f3f4`
    sentence; add the three gotchas (fleet lock update against the Go pin,
    the editor's stale LSP diagnostics, the `status-items` verdict syntax).
-4. `TODO_LIST.md`: drop the stale `flake.lock` row.
-5. `FEATURES.md`: a row for the docspec gate.
-6. `nix run .#lint-ci`, `nix run .#erraudit`, `nix run .#fmt`; gitleaks on
+4. ~~`TODO_LIST.md`: drop the stale `flake.lock` row.~~ done at `cc7f3f4`
+5. ~~`FEATURES.md`: a row for the docspec gate.~~ done at `cc7f3f4`
+6. ~~`nix run .#lint-ci`, `nix run .#erraudit`, `nix run .#fmt`; gitleaks on~~ done at `cc7f3f4`: lint-ci 0 issues in the three modules, erraudit no violation, fmt 0 changed, gitleaks no leak
    the committed tree.
-7. Push `master` to the new public repository
+7. ~~Push `master` to the new public repository~~ done at `cc7f3f4` (pushed 2026-12-06)
    `LarsArtmann/go-htmx` (description and topics like go-datastar: go, htmx,
    hypermedia, http, server-rendered).
-8. Watch CI: test matrix, workspace (docspec, `go.work` checks, require
+8. ~~Watch CI: test matrix, workspace (docspec, `go.work` checks, require~~ done on 2026-12-06 for CI, nix and actionlint, green on `cc7f3f4`; CodeQL and coverage created no run on the first push and get a manual trigger in the next commit
    audit), lint matrix, erraudit, govulncheck, actionlint, CodeQL, coverage,
    nix. Fix what is red; push until the release commit is green.
-9. Cut `v0.1.0`, `static/v0.1.0` and `htmxtest/v0.1.0` on the green commit,
+9. ~~Cut `v0.1.0`, `static/v0.1.0` and `htmxtest/v0.1.0` on the green commit,~~ done on 2026-12-06: three annotated tags on `cc7f3f4`, pushed
    as annotated tags; push them.
-10. Proxy checks: `go list -m -versions` for the three modules; a scratch
+10. ~~Proxy checks: `go list -m -versions` for the three modules; a scratch~~ done on 2026-12-06: the proxy lists v0.1.0 for the three modules; a scratch consumer per module builds and tests against them with the checksum database on
     consumer for each module alone (with `GONOSUMDB='*'`).
-11. GitHub Release from `CHANGELOG.md`, with `--prerelease`.
-12. Fetch the three modules on pkg.go.dev.
-13. `meta set --project go-htmx` (tags `lib`, importance 60), then
+11. ~~GitHub Release from `CHANGELOG.md`, with `--prerelease`.~~ done on 2026-12-06: three pre-releases, one per tag
+12. ~~Fetch the three modules on pkg.go.dev.~~ done on 2026-12-06 for the root module (pkg.go.dev lists v0.1.0); the two sub-modules were not checked
+13. ~~`meta set --project go-htmx` (tags `lib`, importance 60), then~~ done on 2026-12-06: meta tag lib, importance 60, version v0.1.0 recorded
     `meta enrich --project go-htmx`.
 14. Confirm the `coverage` orphan branch and its badge file.
 15. Post-release commit: the `FEATURES.md` rows, the `AGENTS.md` gotcha that
     the remote now exists, the plan log row for T09.
 16. Final annotations: the release and sibling items of the five reports
     with their hashes; `docs-gates freshness` and `--audit-all` green.
-17. T16 in cqrs-htmx: freeze note, `htmx/parity_test.go`, v5 roadmap row,
+17. ~~T16 in cqrs-htmx: freeze note, `htmx/parity_test.go`, v5 roadmap row,~~ done in cqrs-htmx at `f89de52a`
     ADR-0062 errata; commit there with pathspecs only (nine dirty files of
     another session).
-18. The three cqrs-htmx suspects: a failing test each, then file them
+18. ~~The three cqrs-htmx suspects: a failing test each, then file them~~ done on 2026-12-06: filed as cqrs-htmx issues 51, 52 and 53, each with its failing test
     upstream in Lars's voice (`verify-before-filing`, `github-voice`).
 19. T14 in dnsblockd: the helper in `internal/server/admin/admin.go` onto
     `htmx.Render`, the vendor hash, `nix flake check`, the closure delta,
     `docs/migration-from-hand-rolled.md` in this repository.
-20. sbts: the CHANGELOG row for the deleted `htmx_response.go`.
-21. Pointer rows in templ-components, go-appkit, go-service-template.
-22. Two lessons in the crush-config `references/lessons.md`: the subagent
+20. ~~sbts: the CHANGELOG row for the deleted `htmx_response.go`.~~ done in standard-bug-tracking-schema at `437d4e38`
+21. ~~Pointer rows in templ-components, go-appkit, go-service-template.~~ done in templ-components at `edd34854` and in go-service-template at `de599df`; go-appkit stays open in TODO_LIST, its module-details.md is being rewritten by another session
+22. ~~Two lessons in the crush-config `references/lessons.md`: the subagent~~ done in crush-config at `30e7635` (the replace rule and the vendor hash lesson; the provider limit lesson was already there, six times)
     provider limit, and the replace rule.
-23. Trash `/tmp/go-htmx-docspec` and `/tmp/go-htmx-gates`.
-24. `flake.lock`: nothing to do until the next fleet run; when it comes,
+23. ~~Trash `/tmp/go-htmx-docspec` and `/tmp/go-htmx-gates`.~~ resolved on 2026-12-06: both directories were gone after the wipe of /tmp
+24. ~~`flake.lock`: nothing to do until the next fleet run; when it comes,~~ routed to AGENTS.md, Commands: a fleet lock bump that moves the Go of nixpkgs moves the Go pin with it
     move the Go pin with it.
-25. Parity review of the port: a `go doc -all` symbol diff against
+25. ~~Parity review of the port: a `go doc -all` symbol diff against~~ routed to TODO_LIST Correctness and parity "Parity review of the port" row
     `cqrs-htmx/v4/htmx` and a line-by-line read.
-26. Cut `v0.2.0` after T16 and T14.
-27. `docs/static-js.md`: read the ritual once Renovate opens its first pull
+26. ~~Cut `v0.2.0` after T16 and T14.~~ routed to TODO_LIST Release "Cut `v0.2.0`" row
+27. ~~`docs/static-js.md`: read the ritual once Renovate opens its first pull~~ routed to TODO_LIST Tooling and docs "`docs/static-js.md`" row
     request.
 
 ## g) Questions for the owner

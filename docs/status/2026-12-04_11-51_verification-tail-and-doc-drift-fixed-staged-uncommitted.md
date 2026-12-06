@@ -131,11 +131,11 @@ Environment, not caused here: the editor's linter reported "parallel golangci-li
 ~~2. Re-run golangci-lint v2.14.0 with a fresh cache over the three modules; fix or `nolint` what the last edits brought.~~ done at `e6a3ba2`
 ~~3. `GOWORK=off go build && go test` in `htmxtest/` after its new direct require.~~ done at `e6a3ba2`
 ~~4. `nix flake check` against the current `htmxtestVendorHash`.~~ done at `34027cc`
-5. Write the plan log rows: correct T20, add this session's two rows.
+5. ~~Write the plan log rows: correct T20, add this session's two rows.~~ done at `cc7f3f4`
 ~~6. Rewrite `TODO_LIST.md`: close the 14 rows this session finished, add the open ones from section b).~~ done at `efb3cb0`
 7. `docs-gates run` over the repo.
 ~~8. `nix run .#test` once, as the CI matrix would.~~ done at `efb3cb0`
-9. Re-measure coverage per module and record it.
+9. ~~Re-measure coverage per module and record it.~~ done on 2026-12-05: 99.3, 100.0 and 97.5 percent, recorded in the 20:19 report
 ~~10. Record the nixpkgs input warnings in `AGENTS.md` as a deliberate non-fix, or bump `flake.lock`.~~ done at `efb3cb0`
 ~~11. Write the vendor hash procedure into `AGENTS.md` (see e7).~~ done at `efb3cb0`
 ~~12. Add `Example` tests for the remaining README blocks: mount snippet, `CDNScriptTag`, `ExtensionHandler`.~~ done at `efb3cb0`
@@ -145,24 +145,24 @@ Environment, not caused here: the editor's linter reported "parallel golangci-li
 ~~16. Decide the `Render` contract (O2) before the first tag; a flip after it is a breaking change.~~ done at `efb3cb0`
 ~~17. Decide the flash text for a failed render (O2).~~ done at `efb3cb0`
 ~~18. Commit the tree (owner's word).~~ done at `e6a3ba2`
-19. Cut `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` locally with the go-release skill.
+19. ~~Cut `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` locally with the go-release skill.~~ done on 2026-12-06: three annotated tags on `cc7f3f4`, pushed
 ~~20. Replace `htmxtest/go.mod`'s `v0.0.0` require with the real version at the next release.~~ done at `efb3cb0`
 21. ~~Add the remote (O1), push, watch CI: the erraudit job and the lint job now have pins that exist.~~ → routed to TODO_LIST Release "Publish and release v0.1.0" row
-22. Proxy checks for both tags; build a scratch consumer module against them.
-23. `meta enrich --project go-htmx`.
-24. T16 in cqrs-htmx (O5): freeze note, parity test, v5 roadmap row, ADR-0062 errata.
+22. ~~Proxy checks for both tags; build a scratch consumer module against them.~~ done on 2026-12-06: the proxy lists v0.1.0 for the three modules; a scratch consumer per module builds and tests against them
+23. ~~`meta enrich --project go-htmx`.~~ done on 2026-12-06: meta enrich recorded version v0.1.0
+24. ~~T16 in cqrs-htmx (O5): freeze note, parity test, v5 roadmap row, ADR-0062 errata.~~ done in cqrs-htmx at `f89de52a`
 25. T14 dnsblockd migration (O5) with its worked-example doc.
-26. sbts: commit the staged deletion with its CHANGELOG row (O5).
-27. Pointer rows in templ-components, go-appkit, go-service-template (O5).
-28. Verify the three cqrs-htmx suspects with a failing test each, then file upstream (O5, `verify-before-filing`).
+26. ~~sbts: commit the staged deletion with its CHANGELOG row (O5).~~ done in standard-bug-tracking-schema at `437d4e38`
+27. ~~Pointer rows in templ-components, go-appkit, go-service-template (O5).~~ done in templ-components at `edd34854` and in go-service-template at `de599df`; go-appkit stays open in TODO_LIST
+28. ~~Verify the three cqrs-htmx suspects with a failing test each, then file upstream (O5, `verify-before-filing`).~~ done on 2026-12-06: filed as cqrs-htmx issues 51, 52 and 53, each with its failing test
 ~~29. Decide Ginkgo in htmxtest.~~ **→ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions)**
 ~~30. Decide B10 (`loading-states` in `static`).~~ **→ routed to ROADMAP.md Waves row B10**
-31. O4: meta tags and importance.
-32. Flash-provider lesson in the crush-config lessons file.
+31. ~~O4: meta tags and importance.~~ decided on 2026-12-05: meta tag lib, importance 60
+32. ~~Flash-provider lesson in the crush-config lessons file.~~ resolved on 2026-12-06: the lessons file already carried that lesson six times, nothing was added
 ~~33. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
 ~~34. Look at the plan's mermaid PNG once, or drop it.~~ **→ no image file exists; the plan carries a mermaid block, which needs a browser to render**
 35. Coverage badge: confirm the `coverage` orphan branch appears after the first push to master.
-36. `README.md`: a short "htmx 4" note says how `ScriptHandler4` is mounted; add an example test for it.
+36. ~~`README.md`: a short "htmx 4" note says how `ScriptHandler4` is mounted; add an example test for it.~~ done at `efb3cb0`
 ~~37. `docs/version.md`: add the release checklist link once a release checklist exists in this repo.~~ **→ the release process lives in CONTRIBUTING.md, which docs/version.md links; there is no separate checklist**
 ~~38. Consider `triggerEnvelopeOverhead` = 5, or a comment that says why it reserves 7.~~ done at `efb3cb0`
 ~~39. Website, demo video and a `go-htmx` skill after v0.2.0 (plan B9, ROADMAP).~~ **→ routed to ROADMAP.md Waves row B9**

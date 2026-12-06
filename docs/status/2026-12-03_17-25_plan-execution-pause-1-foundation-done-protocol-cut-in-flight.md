@@ -258,26 +258,26 @@ Ordered by impact. Items 1 to 16 are the road to v0.1.0.
 ~~13. [x] Replace the `doc.go` scaffold with the real package documentation (request, response, redirect, assets, middleware, module map). (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
 ~~14. [x] Rewrite the README: status, Getting started (protocol, runtime mount, page or fragment), Runtime section, "Coming from `cqrs-htmx/v4/htmx`" migration table including the `ScriptHandlerWith` change. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
 ~~15. [x] CHANGELOG 0.1.0, FEATURES.md, `docs/version.md` stating lockstep per-module tags. (done 2026-12-03, `docs/version.md` open)~~ done at `d6581a1`
-16. [ ] Cut v0.1.0 locally with the go-release skill: annotated `v0.1.0` and `static/v0.1.0` on one commit; the proxy check stays open until O1. (routed to TODO_LIST.md)
+16. ~~[ ] Cut v0.1.0 locally with the go-release skill: annotated `v0.1.0` and `static/v0.1.0` on one commit; the proxy check stays open until O1. (routed to TODO_LIST.md)~~ done on 2026-12-06: three annotated tags on `cc7f3f4`, pushed
 ~~17. [x] T11: render seam (`Renderer`, `Render`, `WithStatus`, `WithErrorHandler`, `OOB`, `OOBHTML`) with behaviour tables and Ginkgo specs. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
 ~~18. [x] T12: error contract (`ErrorConfig`, `ErrorHandler`, `ErrorStatus`, `SafeDetail`, `IsAuthError`, `Refresh`) with the three contract specs. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
 ~~19. [x] T13: `htmxtest` kit, dogfood E2E, README and examples; then `v0.2.0`, `static/v0.2.0`, `htmxtest/v0.2.0`. (done 2026-12-03, kit done; v0.2.0 open)~~ done at `d6581a1`
-20. [ ] T15: check the unexported constants, delete `htmx_response.go` in sbts with `git rm`, build, vet, test the handlers package, CHANGELOG row. (routed to TODO_LIST.md)
+20. ~~[ ] T15: check the unexported constants, delete `htmx_response.go` in sbts with `git rm`, build, vet, test the handlers package, CHANGELOG row. (routed to TODO_LIST.md)~~ done in standard-bug-tracking-schema at `437d4e38`
 ~~21. [x] T18: AGENTS.md (module table, commands, gotchas), ROADMAP.md, FEATURES.md refresh, TODO_LIST.md. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
 ~~22. [x] Create `TODO_LIST.md` and harvest this report's section f into it (docs-health HARVEST). (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
 ~~23. [x] Backlog B1 to B10 from the plan as TODO_LIST or ROADMAP rows. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
-24. [ ] T19: `meta set --project go-htmx --tags lib,go,http,htmx,templ,sdk --importance <O4>`. (routed to TODO_LIST.md)
-25. [ ] T19.2 to T19.4: pointer rows in templ-components, go-appkit, go-service-template (needs question 3). (routed to TODO_LIST.md)
+24. ~~[ ] T19: `meta set --project go-htmx --tags lib,go,http,htmx,templ,sdk --importance <O4>`. (routed to TODO_LIST.md)~~ decided on 2026-12-05: meta tag lib, importance 60
+25. ~~[ ] T19.2 to T19.4: pointer rows in templ-components, go-appkit, go-service-template (needs question 3). (routed to TODO_LIST.md)~~ done in templ-components at `edd34854` and in go-service-template at `de599df`; go-appkit stays open in TODO_LIST
 ~~26. [x] Update the plan's execution log with every task finished so far and the new errata (static licenses, `ScriptHandlerWith`, D10, design record length). (done 2026-12-03, )~~ done at `d6581a1`
 ~~27. [ ] Update `docs/static-js.md` step 6 once `renovate.json` exists: the ritual starts from the Renovate PR. (routed to TODO_LIST.md)~~ done at `efb3cb0`
-28. [ ] Verify the three cqrs-htmx suspects with a failing test each, then file them upstream in Lars's voice. (routed to TODO_LIST.md)
+28. ~~[ ] Verify the three cqrs-htmx suspects with a failing test each, then file them upstream in Lars's voice. (routed to TODO_LIST.md)~~ done on 2026-12-06: filed as cqrs-htmx issues 51, 52 and 53, each with its failing test
 ~~29. [ ] Decide B10: does `static` ship the `loading-states` extension (`accountability-system` uses it)? (routed to TODO_LIST.md)~~ → routed to ROADMAP Waves B10 row
 ~~30. [ ] Read STACK.md, the five ADRs and the glossary line by line and fix drift against the final API. (routed to TODO_LIST.md)~~ done at `e6a3ba2`, `efb3cb0`
 ~~31. [ ] CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT: adapt go-datastar's files to go-htmx. (routed to TODO_LIST.md)~~ done at `e6a3ba2`
 32. [ ] Check the coverage badge wiring: `.gitignore` ignores `/coverage` inside the BuildFlow-managed block. (routed to TODO_LIST.md)
-33. [ ] After O1: create the remote, push, confirm CI is green, run the proxy checks for both tags. (routed to TODO_LIST.md)
+33. ~~[ ] After O1: create the remote, push, confirm CI is green, run the proxy checks for both tags. (routed to TODO_LIST.md)~~ done on 2026-12-06: the repository exists, `cc7f3f4` is pushed and green in CI, nix and actionlint; the proxy lists the three versions
 34. [ ] After publishing: T14, the dnsblockd migration with its closure delta and the worked-example doc. (routed to TODO_LIST.md)
-35. [ ] After publishing: T16, the cqrs-htmx freeze note, parity test, v5 roadmap row, ADR-0062 errata. (routed to TODO_LIST.md)
+35. ~~[ ] After publishing: T16, the cqrs-htmx freeze note, parity test, v5 roadmap row, ADR-0062 errata. (routed to TODO_LIST.md)~~ done in cqrs-htmx at `f89de52a`
 ~~36. [x] Trash the `/tmp` scratch of both sessions. (done 2026-12-03, )~~ done at `d6581a1`
 ~~37. [x] Look at the plan's mermaid PNG once, or drop it. (done 2026-12-03, )~~ done at `d6581a1`
 ~~38. [ ] Render the HTML brief in a browser when one is available and read the amended scope section. (routed to TODO_LIST.md)~~ not done: needs a browser; the brief is a dated artifact and nothing depends on it

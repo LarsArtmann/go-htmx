@@ -141,7 +141,7 @@ about the current tree.
 ~~14. Pinned lint v2.14.0 with a fresh cache, erraudit v0.8.0 with the CI flags, per module.~~ done at `efb3cb0`
 ~~15. `buildflow --fix` again; record the remaining warnings in `AGENTS.md` as deliberate non-fixes or fix them.~~ done at `efb3cb0`
 ~~16. Rewrite `TODO_LIST.md`: close the 14 rows of the 11:51 report and this session's.~~ done at `efb3cb0`
-17. Plan log: correct the T20 row (lines 563 to 564), add the rows for 12-04.
+17. ~~Plan log: correct the T20 row (lines 563 to 564), add the rows for 12-04.~~ done at `cc7f3f4`
 ~~18. `docs/index.md`: the row for this report.~~ done at `efb3cb0`
 19. `docs-gates freshness` and `audit-all` green.
 ~~20. actionlint, `buildflow -s securitymd`, `stack-drift-check.sh`, `buildflow -s codespell`.~~ done at `efb3cb0`
@@ -149,27 +149,27 @@ about the current tree.
 ~~22. Coverage per module, re-measured on the final tree.~~ done at `efb3cb0`
 ~~23. README example tests for the mount snippet, `CDNScriptTag`, `ExtensionHandler`, `ScriptHandler4` with the htmx 4 note.~~ done at `efb3cb0`
 ~~24. Commit with a detailed message.~~ done at `efb3cb0`
-25. Check the name is free, then `gh repo create LarsArtmann/go-htmx --public` with a description and topics like go-datastar; add the remote; push `master`.
+25. ~~Check the name is free, then `gh repo create LarsArtmann/go-htmx --public` with a description and topics like go-datastar; add the remote; push `master`.~~ done on 2026-12-06: the repository exists and `cc7f3f4` is pushed
 26. ~~Watch CI: test matrix, workspace, lint, erraudit, govulncheck, actionlint, codeql, coverage, nix.~~ → routed to TODO_LIST Release "Publish and release v0.1.0" row
-27. Fix what CI shows red; push until the release commit is green.
-28. Cut `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` on that commit; push the tags.
-29. Proxy checks: `go list -m -versions` for the three modules; a scratch consumer for each module alone.
-30. GitHub Release with the notes from `CHANGELOG.md`.
-31. Fetch the three modules on pkg.go.dev.
+27. ~~Fix what CI shows red; push until the release commit is green.~~ done on 2026-12-06: `cc7f3f4` is green in CI, nix and actionlint; CodeQL and coverage get a manual trigger
+28. ~~Cut `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` on that commit; push the tags.~~ done on 2026-12-06: three annotated tags on `cc7f3f4`, pushed
+29. ~~Proxy checks: `go list -m -versions` for the three modules; a scratch consumer for each module alone.~~ done on 2026-12-06: the proxy lists v0.1.0 for the three modules; a scratch consumer per module builds and tests against them
+30. ~~GitHub Release with the notes from `CHANGELOG.md`.~~ done on 2026-12-06: three pre-releases, one per tag
+31. ~~Fetch the three modules on pkg.go.dev.~~ done on 2026-12-06 for the root module; the two sub-modules were not checked
 32. ~~README Install paragraph: drop "until then use a `replace`".~~ done at `efb3cb0`
-33. `meta enrich --project go-htmx`.
-34. T16 in cqrs-htmx: freeze note, parity test, v5 roadmap row, ADR-0062 errata.
+33. ~~`meta enrich --project go-htmx`.~~ done on 2026-12-06: meta enrich recorded version v0.1.0
+34. ~~T16 in cqrs-htmx: freeze note, parity test, v5 roadmap row, ADR-0062 errata.~~ done in cqrs-htmx at `f89de52a`
 35. T14: the dnsblockd migration with its worked-example doc.
-36. sbts CHANGELOG row; pointer rows in templ-components, go-appkit, go-service-template.
-37. Verify the three cqrs-htmx suspects with a failing test each, then file them.
-38. Fleet lesson for crush-config: go-release and go-modularize forbid replaces in a published `go.mod`, go-datastar ships with them and resolves; one rule is needed.
+36. ~~sbts CHANGELOG row; pointer rows in templ-components, go-appkit, go-service-template.~~ done in standard-bug-tracking-schema at `437d4e38`, in templ-components at `edd34854` and in go-service-template at `de599df`; go-appkit stays open in TODO_LIST
+37. ~~Verify the three cqrs-htmx suspects with a failing test each, then file them.~~ done on 2026-12-06: filed as cqrs-htmx issues 51, 52 and 53, each with its failing test
+38. ~~Fleet lesson for crush-config: go-release and go-modularize forbid replaces in a published `go.mod`, go-datastar ships with them and resolves; one rule is needed.~~ done in crush-config at `30e7635`: the replace rule and the vendor hash lesson
 ~~39. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
 ~~40. `triggerEnvelopeOverhead`: 5 instead of 7, or a comment that says why 7.~~ done at `efb3cb0`
 41. Confirm the `coverage` orphan branch appears after the first push.
 ~~42. Decide Ginkgo in `htmxtest`; decide B10 (`loading-states` in `static`).~~ **→ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions); the loading-states question is routed to ROADMAP.md Waves row B10**
-43. O4: meta tags and importance.
-44. Flash-provider lesson in the crush-config lessons file.
-45. Trash `/tmp/go-htmx-gates`, this session's scratch.
+43. ~~O4: meta tags and importance.~~ decided on 2026-12-05: meta tag lib, importance 60
+44. ~~Flash-provider lesson in the crush-config lessons file.~~ resolved on 2026-12-06: the lessons file already carried that lesson six times, nothing was added
+45. ~~Trash `/tmp/go-htmx-gates`, this session's scratch.~~ resolved on 2026-12-06: the directory was gone after the wipe of /tmp
 ~~46. Website, demo video and a `go-htmx` skill after v0.2.0.~~ **→ routed to ROADMAP.md Waves row B9**
 
 ## g) Questions for the owner

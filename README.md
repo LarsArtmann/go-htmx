@@ -144,7 +144,7 @@ The root never requires `templ`, `httputil` or `go-etag`. A test in `module_boun
 
 ## Documentation
 
-The [docs index](docs/index.md) lists every document. Start with the [design record](docs/design/render-and-error-contract.md) and the [domain language](docs/DOMAIN_LANGUAGE.md).
+The [docs index](docs/index.md) lists every document. Start with the [design record](docs/design/render-and-error-contract.md) and the [domain language](docs/DOMAIN_LANGUAGE.md); the [versions page](docs/version.md) explains the tags a consumer pins.
 
 ## Related
 

@@ -243,51 +243,51 @@ Product and source findings, all from this session's reading:
 
 Ordered by impact. Items 1 to 16 are the road to v0.1.0.
 
-1. [x] Commit the tree with a detailed message (needs the owner's word, see the hold note under section g). (done 2026-12-03, tree staged; commit waits for the owner)
-2. [x] Finish the protocol port: parity diff, example tests, coverage of `htmx.go` at least 95 percent. (done 2026-12-03, see plan section 10)
-3. [x] T08: `Middleware`, method override, `LoadScope` and `LoadScopeFor` with tests. (done 2026-12-03, see plan section 10)
-4. [x] T06: `Response`, trigger merge, notify methods, the single `SafeRedirectPath` with the merged vector table. (done 2026-12-03, see plan section 10)
-5. [ ] Review the ported code myself against the parity list, not only the agent's report. (routed to TODO_LIST.md)
-6. [x] T07: asset handlers on `http.ServeContent`, content-hash ETag, 24 hour cache, `ScriptTagVersioned`, extension handlers, `ServeAsset` and `AssetFromFS`. (done 2026-12-03, see plan section 10)
-7. [x] `go mod tidy` in all three modules; re-run the drift check when go-error-family becomes a direct require. (done 2026-12-03, see plan section 10)
-8. [x] Read and judge the nix agent's result; re-run `nix flake check` once the Go code stops moving (vendor hashes follow go.sum). (done 2026-12-03, see plan section 10)
-9. [x] Read and judge the workflows agent's result; run actionlint on the five workflows. (done 2026-12-03, see plan section 10)
-10. [x] First BuildFlow pass on a stable tree: `buildflow --dry-run --verbose`, then `buildflow --fix`, then a clean full run. (done 2026-12-03, see plan section 10)
-11. [x] golangci-lint v2.14.0 with a fresh `GOLANGCI_LINT_CACHE`: 0 issues over all three modules. (done 2026-12-03, see plan section 10)
-12. [ ] erraudit per module with the CI flags, `govulncheck`, `gitleaks detect`: clean. (routed to TODO_LIST.md)
-13. [x] Replace the `doc.go` scaffold with the real package documentation (request, response, redirect, assets, middleware, module map). (done 2026-12-03, see plan section 10)
-14. [x] Rewrite the README: status, Getting started (protocol, runtime mount, page or fragment), Runtime section, "Coming from `cqrs-htmx/v4/htmx`" migration table including the `ScriptHandlerWith` change. (done 2026-12-03, see plan section 10)
-15. [x] CHANGELOG 0.1.0, FEATURES.md, `docs/version.md` stating lockstep per-module tags. (done 2026-12-03, `docs/version.md` open)
+~~1. [x] Commit the tree with a detailed message (needs the owner's word, see the hold note under section g). (done 2026-12-03, tree staged; commit waits for the owner)~~ done at `d6581a1`
+~~2. [x] Finish the protocol port: parity diff, example tests, coverage of `htmx.go` at least 95 percent. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~3. [x] T08: `Middleware`, method override, `LoadScope` and `LoadScopeFor` with tests. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~4. [x] T06: `Response`, trigger merge, notify methods, the single `SafeRedirectPath` with the merged vector table. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~5. [ ] Review the ported code myself against the parity list, not only the agent's report. (routed to TODO_LIST.md)~~ → routed to TODO_LIST Correctness and parity "Parity review of the port" row
+~~6. [x] T07: asset handlers on `http.ServeContent`, content-hash ETag, 24 hour cache, `ScriptTagVersioned`, extension handlers, `ServeAsset` and `AssetFromFS`. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~7. [x] `go mod tidy` in all three modules; re-run the drift check when go-error-family becomes a direct require. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~8. [x] Read and judge the nix agent's result; re-run `nix flake check` once the Go code stops moving (vendor hashes follow go.sum). (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~9. [x] Read and judge the workflows agent's result; run actionlint on the five workflows. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~10. [x] First BuildFlow pass on a stable tree: `buildflow --dry-run --verbose`, then `buildflow --fix`, then a clean full run. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~11. [x] golangci-lint v2.14.0 with a fresh `GOLANGCI_LINT_CACHE`: 0 issues over all three modules. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~12. [ ] erraudit per module with the CI flags, `govulncheck`, `gitleaks detect`: clean. (routed to TODO_LIST.md)~~ done at `e6a3ba2`, `efb3cb0`
+~~13. [x] Replace the `doc.go` scaffold with the real package documentation (request, response, redirect, assets, middleware, module map). (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~14. [x] Rewrite the README: status, Getting started (protocol, runtime mount, page or fragment), Runtime section, "Coming from `cqrs-htmx/v4/htmx`" migration table including the `ScriptHandlerWith` change. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~15. [x] CHANGELOG 0.1.0, FEATURES.md, `docs/version.md` stating lockstep per-module tags. (done 2026-12-03, `docs/version.md` open)~~ done at `d6581a1`
 16. [ ] Cut v0.1.0 locally with the go-release skill: annotated `v0.1.0` and `static/v0.1.0` on one commit; the proxy check stays open until O1. (routed to TODO_LIST.md)
-17. [x] T11: render seam (`Renderer`, `Render`, `WithStatus`, `WithErrorHandler`, `OOB`, `OOBHTML`) with behaviour tables and Ginkgo specs. (done 2026-12-03, see plan section 10)
-18. [x] T12: error contract (`ErrorConfig`, `ErrorHandler`, `ErrorStatus`, `SafeDetail`, `IsAuthError`, `Refresh`) with the three contract specs. (done 2026-12-03, see plan section 10)
-19. [x] T13: `htmxtest` kit, dogfood E2E, README and examples; then `v0.2.0`, `static/v0.2.0`, `htmxtest/v0.2.0`. (done 2026-12-03, kit done; v0.2.0 open)
+~~17. [x] T11: render seam (`Renderer`, `Render`, `WithStatus`, `WithErrorHandler`, `OOB`, `OOBHTML`) with behaviour tables and Ginkgo specs. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~18. [x] T12: error contract (`ErrorConfig`, `ErrorHandler`, `ErrorStatus`, `SafeDetail`, `IsAuthError`, `Refresh`) with the three contract specs. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~19. [x] T13: `htmxtest` kit, dogfood E2E, README and examples; then `v0.2.0`, `static/v0.2.0`, `htmxtest/v0.2.0`. (done 2026-12-03, kit done; v0.2.0 open)~~ done at `d6581a1`
 20. [ ] T15: check the unexported constants, delete `htmx_response.go` in sbts with `git rm`, build, vet, test the handlers package, CHANGELOG row. (routed to TODO_LIST.md)
-21. [x] T18: AGENTS.md (module table, commands, gotchas), ROADMAP.md, FEATURES.md refresh, TODO_LIST.md. (done 2026-12-03, see plan section 10)
-22. [x] Create `TODO_LIST.md` and harvest this report's section f into it (docs-health HARVEST). (done 2026-12-03, see plan section 10)
-23. [x] Backlog B1 to B10 from the plan as TODO_LIST or ROADMAP rows. (done 2026-12-03, see plan section 10)
+~~21. [x] T18: AGENTS.md (module table, commands, gotchas), ROADMAP.md, FEATURES.md refresh, TODO_LIST.md. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~22. [x] Create `TODO_LIST.md` and harvest this report's section f into it (docs-health HARVEST). (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
+~~23. [x] Backlog B1 to B10 from the plan as TODO_LIST or ROADMAP rows. (done 2026-12-03, see plan section 10)~~ done at `d6581a1`
 24. [ ] T19: `meta set --project go-htmx --tags lib,go,http,htmx,templ,sdk --importance <O4>`. (routed to TODO_LIST.md)
 25. [ ] T19.2 to T19.4: pointer rows in templ-components, go-appkit, go-service-template (needs question 3). (routed to TODO_LIST.md)
-26. [x] Update the plan's execution log with every task finished so far and the new errata (static licenses, `ScriptHandlerWith`, D10, design record length). (done 2026-12-03, )
-27. [ ] Update `docs/static-js.md` step 6 once `renovate.json` exists: the ritual starts from the Renovate PR. (routed to TODO_LIST.md)
+~~26. [x] Update the plan's execution log with every task finished so far and the new errata (static licenses, `ScriptHandlerWith`, D10, design record length). (done 2026-12-03, )~~ done at `d6581a1`
+~~27. [ ] Update `docs/static-js.md` step 6 once `renovate.json` exists: the ritual starts from the Renovate PR. (routed to TODO_LIST.md)~~ done at `efb3cb0`
 28. [ ] Verify the three cqrs-htmx suspects with a failing test each, then file them upstream in Lars's voice. (routed to TODO_LIST.md)
-29. [ ] Decide B10: does `static` ship the `loading-states` extension (`accountability-system` uses it)? (routed to TODO_LIST.md)
-30. [ ] Read STACK.md, the five ADRs and the glossary line by line and fix drift against the final API. (routed to TODO_LIST.md)
-31. [ ] CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT: adapt go-datastar's files to go-htmx. (routed to TODO_LIST.md)
+~~29. [ ] Decide B10: does `static` ship the `loading-states` extension (`accountability-system` uses it)? (routed to TODO_LIST.md)~~ → routed to ROADMAP Waves B10 row
+~~30. [ ] Read STACK.md, the five ADRs and the glossary line by line and fix drift against the final API. (routed to TODO_LIST.md)~~ done at `e6a3ba2`, `efb3cb0`
+~~31. [ ] CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT: adapt go-datastar's files to go-htmx. (routed to TODO_LIST.md)~~ done at `e6a3ba2`
 32. [ ] Check the coverage badge wiring: `.gitignore` ignores `/coverage` inside the BuildFlow-managed block. (routed to TODO_LIST.md)
 33. [ ] After O1: create the remote, push, confirm CI is green, run the proxy checks for both tags. (routed to TODO_LIST.md)
 34. [ ] After publishing: T14, the dnsblockd migration with its closure delta and the worked-example doc. (routed to TODO_LIST.md)
 35. [ ] After publishing: T16, the cqrs-htmx freeze note, parity test, v5 roadmap row, ADR-0062 errata. (routed to TODO_LIST.md)
-36. [x] Trash the `/tmp` scratch of both sessions. (done 2026-12-03, )
-37. [x] Look at the plan's mermaid PNG once, or drop it. (done 2026-12-03, )
-38. [ ] Render the HTML brief in a browser when one is available and read the amended scope section. (routed to TODO_LIST.md)
-39. [x] Keep `go.work.sum` tracked so CI's workspace mode works (mirrors go-datastar). (done 2026-12-03, )
-40. [ ] Replace `htmxtest/go.mod`'s `v0.0.0` require of the root with the real version at each release. (routed to TODO_LIST.md)
-41. [ ] Confirm the flake devShell pins Go 1.27.3 and golangci-lint v2.14.0. (routed to TODO_LIST.md)
-42. [ ] Example test for every README snippet, as the plan's T09.1 demands. (routed to TODO_LIST.md)
-43. [ ] Decide whether `htmxtest` also takes Ginkgo, or stays on gomega plus stdlib. (routed to TODO_LIST.md)
-44. [ ] Website, demo video and a `go-htmx` skill after v0.2.0 (plan B9). (routed to TODO_LIST.md)
-45. [ ] templ-components v2: `SwapStyle` to the go-htmx swap type, `layout` embeds `go-htmx/static` (plan B7). (routed to TODO_LIST.md)
+~~36. [x] Trash the `/tmp` scratch of both sessions. (done 2026-12-03, )~~ done at `d6581a1`
+~~37. [x] Look at the plan's mermaid PNG once, or drop it. (done 2026-12-03, )~~ done at `d6581a1`
+~~38. [ ] Render the HTML brief in a browser when one is available and read the amended scope section. (routed to TODO_LIST.md)~~ not done: needs a browser; the brief is a dated artifact and nothing depends on it
+~~39. [x] Keep `go.work.sum` tracked so CI's workspace mode works (mirrors go-datastar). (done 2026-12-03, )~~ done at `d6581a1`
+~~40. [ ] Replace `htmxtest/go.mod`'s `v0.0.0` require of the root with the real version at each release. (routed to TODO_LIST.md)~~ done at `efb3cb0`
+~~41. [ ] Confirm the flake devShell pins Go 1.27.3 and golangci-lint v2.14.0. (routed to TODO_LIST.md)~~ done at `efb3cb0` (the Go pin is 1.27.4 since the fleet's lock update)
+~~42. [ ] Example test for every README snippet, as the plan's T09.1 demands. (routed to TODO_LIST.md)~~ done at `efb3cb0`
+~~43. [ ] Decide whether `htmxtest` also takes Ginkgo, or stays on gomega plus stdlib. (routed to TODO_LIST.md)~~ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions)
+~~44. [ ] Website, demo video and a `go-htmx` skill after v0.2.0 (plan B9). (routed to TODO_LIST.md)~~ → routed to ROADMAP Waves B9 row
+~~45. [ ] templ-components v2: `SwapStyle` to the go-htmx swap type, `layout` embeds `go-htmx/static` (plan B7). (routed to TODO_LIST.md)~~ → routed to ROADMAP Waves B7 row
 
 ## g) Questions I cannot answer myself
 

@@ -127,27 +127,27 @@ Environment, not caused here: the editor's linter reported "parallel golangci-li
 
 ## f) NEXT, IN ORDER
 
-1. Re-run `buildflow --fix` on the current tree; confirm the vulnix skip is accepted and count what remains.
-2. Re-run golangci-lint v2.14.0 with a fresh cache over the three modules; fix or `nolint` what the last edits brought.
-3. `GOWORK=off go build && go test` in `htmxtest/` after its new direct require.
-4. `nix flake check` against the current `htmxtestVendorHash`.
+~~1. Re-run `buildflow --fix` on the current tree; confirm the vulnix skip is accepted and count what remains.~~ done at `e6a3ba2`
+~~2. Re-run golangci-lint v2.14.0 with a fresh cache over the three modules; fix or `nolint` what the last edits brought.~~ done at `e6a3ba2`
+~~3. `GOWORK=off go build && go test` in `htmxtest/` after its new direct require.~~ done at `e6a3ba2`
+~~4. `nix flake check` against the current `htmxtestVendorHash`.~~ done at `34027cc`
 5. Write the plan log rows: correct T20, add this session's two rows.
-6. Rewrite `TODO_LIST.md`: close the 14 rows this session finished, add the open ones from section b).
+~~6. Rewrite `TODO_LIST.md`: close the 14 rows this session finished, add the open ones from section b).~~ done at `efb3cb0`
 7. `docs-gates run` over the repo.
-8. `nix run .#test` once, as the CI matrix would.
+~~8. `nix run .#test` once, as the CI matrix would.~~ done at `efb3cb0`
 9. Re-measure coverage per module and record it.
-10. Record the nixpkgs input warnings in `AGENTS.md` as a deliberate non-fix, or bump `flake.lock`.
-11. Write the vendor hash procedure into `AGENTS.md` (see e7).
-12. Add `Example` tests for the remaining README blocks: mount snippet, `CDNScriptTag`, `ExtensionHandler`.
-13. Run `buildflow -s securitymd` and `stack-drift-check.sh`.
-14. `buildflow -s gitleaks` and `-s codespell` once more on the final tree.
-15. `actionlint` after the `ci.yml` edits.
-16. Decide the `Render` contract (O2) before the first tag; a flip after it is a breaking change.
-17. Decide the flash text for a failed render (O2).
-18. Commit the tree (owner's word).
+~~10. Record the nixpkgs input warnings in `AGENTS.md` as a deliberate non-fix, or bump `flake.lock`.~~ done at `efb3cb0`
+~~11. Write the vendor hash procedure into `AGENTS.md` (see e7).~~ done at `efb3cb0`
+~~12. Add `Example` tests for the remaining README blocks: mount snippet, `CDNScriptTag`, `ExtensionHandler`.~~ done at `efb3cb0`
+~~13. Run `buildflow -s securitymd` and `stack-drift-check.sh`.~~ done at `efb3cb0`
+~~14. `buildflow -s gitleaks` and `-s codespell` once more on the final tree.~~ done at `efb3cb0`
+~~15. `actionlint` after the `ci.yml` edits.~~ done at `efb3cb0`
+~~16. Decide the `Render` contract (O2) before the first tag; a flip after it is a breaking change.~~ done at `efb3cb0`
+~~17. Decide the flash text for a failed render (O2).~~ done at `efb3cb0`
+~~18. Commit the tree (owner's word).~~ done at `e6a3ba2`
 19. Cut `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` locally with the go-release skill.
-20. Replace `htmxtest/go.mod`'s `v0.0.0` require with the real version at the next release.
-21. Add the remote (O1), push, watch CI: the erraudit job and the lint job now have pins that exist.
+~~20. Replace `htmxtest/go.mod`'s `v0.0.0` require with the real version at the next release.~~ done at `efb3cb0`
+21. ~~Add the remote (O1), push, watch CI: the erraudit job and the lint job now have pins that exist.~~ → routed to TODO_LIST Release "Publish and release v0.1.0" row
 22. Proxy checks for both tags; build a scratch consumer module against them.
 23. `meta enrich --project go-htmx`.
 24. T16 in cqrs-htmx (O5): freeze note, parity test, v5 roadmap row, ADR-0062 errata.
@@ -155,18 +155,18 @@ Environment, not caused here: the editor's linter reported "parallel golangci-li
 26. sbts: commit the staged deletion with its CHANGELOG row (O5).
 27. Pointer rows in templ-components, go-appkit, go-service-template (O5).
 28. Verify the three cqrs-htmx suspects with a failing test each, then file upstream (O5, `verify-before-filing`).
-29. Decide Ginkgo in htmxtest.
-30. Decide B10 (`loading-states` in `static`).
+~~29. Decide Ginkgo in htmxtest.~~ **→ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions)**
+~~30. Decide B10 (`loading-states` in `static`).~~ **→ routed to ROADMAP.md Waves row B10**
 31. O4: meta tags and importance.
 32. Flash-provider lesson in the crush-config lessons file.
-33. `docs/static-js.md` step 6 after Renovate's first run.
-34. Look at the plan's mermaid PNG once, or drop it.
+~~33. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
+~~34. Look at the plan's mermaid PNG once, or drop it.~~ **→ no image file exists; the plan carries a mermaid block, which needs a browser to render**
 35. Coverage badge: confirm the `coverage` orphan branch appears after the first push to master.
 36. `README.md`: a short "htmx 4" note says how `ScriptHandler4` is mounted; add an example test for it.
-37. `docs/version.md`: add the release checklist link once a release checklist exists in this repo.
-38. Consider `triggerEnvelopeOverhead` = 5, or a comment that says why it reserves 7.
-39. Website, demo video and a `go-htmx` skill after v0.2.0 (plan B9, ROADMAP).
-40. Retire the "parallel golangci-lint" LSP noise only if it survives a restart; otherwise ignore it.
+~~37. `docs/version.md`: add the release checklist link once a release checklist exists in this repo.~~ **→ the release process lives in CONTRIBUTING.md, which docs/version.md links; there is no separate checklist**
+~~38. Consider `triggerEnvelopeOverhead` = 5, or a comment that says why it reserves 7.~~ done at `efb3cb0`
+~~39. Website, demo video and a `go-htmx` skill after v0.2.0 (plan B9, ROADMAP).~~ **→ routed to ROADMAP.md Waves row B9**
+~~40. Retire the "parallel golangci-lint" LSP noise only if it survives a restart; otherwise ignore it.~~ **→ editor-only noise; the pinned lint run is the verdict**
 
 ## g) Questions for the owner
 

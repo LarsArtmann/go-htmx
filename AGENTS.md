@@ -34,7 +34,7 @@ nix flake check            # the three packages and the format check
 
 CI pins Go 1.27.4 and golangci-lint v2.14.0 (`GOLANGCI_VERSION` in `.github/workflows/ci.yml`); the local golangci-lint may be newer. Do not run `golangci-lint --fix`, `gofmt`, `dprint` or `go mod tidy` by hand: run `buildflow`.
 
-A stale vendor hash in `flake.nix` is repaired with `buildflow -s nix-hash-fix --fix`, never by hand. The flake reads tracked files only, so stage first (`git add -A`). The root's `vendorHash` covers the test dependencies too, so an import added to a `_test.go` file can move it.
+A stale vendor hash in `flake.nix` is repaired with `buildflow -s nix-hash-fix --fix`, never by hand. The flake reads tracked files only, so stage first (`git add -A`). `htmxtestVendorHash` also moves with every edit to the root's non-test `.go` files (the comment in `flake.nix` says why), and the single-step `nix-hash-fix` maps the attribute to `htmxtest/go.sum`, so it does not see a root edit: run `nix flake check` after the last Go edit, and a full `buildflow --fix` repairs the hash.
 
 ## Conventions
 
@@ -46,7 +46,7 @@ A stale vendor hash in `flake.nix` is repaired with `buildflow -s nix-hash-fix -
 
 ## Decisions that are not visible from code
 
-One line each; the reasons and flip costs are in `docs/design/render-and-error-contract.md` (D4 to D16). Three of them are the plan's recommended answers taken as defaults while the owner was unavailable (owner question O2 in `TODO_LIST.md`): the 24-hour cache, the single redirect guard, and the `ErrorHandler(cfg)` closure. The fourth, the plain 500 on a failed render, was flipped on 2026-12-04 (D6).
+One line each; the reasons and flip costs are in `docs/design/render-and-error-contract.md` (D4 to D16). Three of them are the plan's recommended answers taken as defaults while the owner was unavailable (owner question O2, closed in the amendment of `docs/adr/0004-cache-and-redirect-guard.md`): the 24-hour cache, the single redirect guard, and the `ErrorHandler(cfg)` closure. The fourth, the plain 500 on a failed render, was flipped on 2026-12-04 (D6).
 
 - D4: every asset handler sends a content-hash ETag and `public, max-age=86400`; `ScriptTagVersioned` adds `?v=` so an upgrade is a new cache key.
 - D5: one redirect guard, `SafeRedirectPath(raw) (string, bool)`. It returns the input unchanged, keeps the query string, rejects backslashes, schemes, hosts and root escape.
@@ -70,6 +70,9 @@ One line each; the reasons and flip costs are in `docs/design/render-and-error-c
 - An auto-commit daemon (`pma`) commits with a build gate; do not rely on it for a specific commit, and never commit without the owner's word.
 - `static/static_test.go` pins the sha256 of each bundle. Updating a runtime means: re-vendor the pristine bytes, bump the version constant, update the pin, in one change. `renovate.json` watches the four version constants.
 - A subagent provider may hit a usage limit (`zai` 5-hour limit, `synthetic` and `hyper` quotas): check the report before assuming work was done.
+- A fleet-wide `buildflow update` (the `pma run` over every repository) rewrites `flake.lock`. When the new nixpkgs moves `go_1_27`, the flake's pin assertion (`toolchainVersion` in `flake.nix`) fails every nix target until `toolchainVersion` and every `go-version` in `.github/workflows` move to the same patch. On 2026-12-05 that moved the pin from 1.27.3 to 1.27.4.
+- The editor's language server shows stale errors for this repository (`undefined: SafeRedirectPath`, `parallel golangci-lint is running`). They are not the verdict. The verdict is the pinned lint run, per module: `GOLANGCI_LINT_CACHE=<a fresh directory> GOWORK=off go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 run ./... --timeout 10m`
+- Annotating a status report: `go run ./assets/annotate.go status-items <report> <spec>` (run inside the docs-health skill directory) reads a TAB-separated spec of `key<TAB>verdict` lines, and the verdict is the rendered text itself (`done at` and a hash in backticks, or an arrow and `routed to ...`); the marker letter form (`h:<hash>`) lands literally. Always run it with `--verify` first and read every matched line.
 
 ## BuildFlow findings that stay
 
@@ -77,10 +80,9 @@ One line each; the reasons and flip costs are in `docs/design/render-and-error-c
 
 | Tool                        | Count | Why it stays                                                                                                                                                                                                                                  |
 | --------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `go-version-auto-configure` | 8     | the workflows pin Go 1.27.4, a patch version, while the flake follows nixpkgs. CI runs the exact patch the fleet pins                                                                                                                         |
+| `go-version-auto-configure` | 8     | the workflows and the flake pin Go 1.27.4, one exact patch, and the flake asserts that nixpkgs' `go_1_27` is that version. CI runs that patch                                                                                                 |
 | `branching-flow`            | 19    | `brandid` swap hazards on parameters that share the type string, in the test kit and in `ServeAsset`. The signatures name the headers a reader knows; branded string types would widen the public API for a mix-up the first test run catches |
 | `library-policy`            | 8     | recommends `httputil` next to every `net/http` import. ADR 0003 keeps the root free of `httputil`                                                                                                                                             |
-| `nix-flake-update`          | 3     | nixpkgs, flake-parts and treefmt-nix are behind their refs. Held until the repository has a remote; advance them with `buildflow update` in a change of their own                                                                             |
 | `nix-checker`               | 3     | the two vendor hashes are inlined in `flake.nix`. `buildflow -s nix-hash-fix --fix` rewrites them in place; a file per hash adds two files to a one-line change                                                                               |
 | `art-dupl`                  | 2     | two similar blocks in the table-driven specs of `method_override_test.go`                                                                                                                                                                     |
 | `erraudit` (htmxtest)       | 2     | `Render` in `htmxtest/render.go` returns a bare `error`, like the `htmx.Renderer` interface it mirrors                                                                                                                                        |

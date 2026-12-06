@@ -23,6 +23,5 @@ Short- and mid-term work. Status: `[ ]` open. A row whose fix lands in another r
 
 ## Tooling and docs
 
-- [ ] `flake.lock`: advance nixpkgs, flake-parts and treefmt-nix with `buildflow update` once the repository has a remote (`AGENTS.md`, BuildFlow findings that stay).
 - [ ] Confirm the `coverage` orphan branch and its badge file after the first push (`.github/workflows/coverage.yml`).
 - [ ] `docs/static-js.md`: read the ritual once Renovate opens its first pull request, and correct it if the pull request does more than bump the constant.

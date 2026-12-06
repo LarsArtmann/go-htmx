@@ -110,87 +110,87 @@ O5 read as a yes for the sibling repositories, not acted on yet. O4: tags
 4. **Record new API in the design record in the same change** that adds it.
 5. **Harvest and annotate before the next report is committed.** This is the
    fourth report in a row that lands on a red `docs-gates`.
-6. **Decide the docspec loader once.** `golang.org/x/tools/go/packages` with
+   ~~6. **Decide the docspec loader once.** `golang.org/x/tools/go/packages` with~~ done at `efb3cb0`
    `NeedTypes` is the module-aware standard loader; it would become a direct
    test dependency of the root module. Diagnosing `go/build`'s `importGo`
    inside the test process is the other way.
-7. **What worked:** 23 of 26 agents delivered exactly the specified edit with
+6. **What worked:** 23 of 26 agents delivered exactly the specified edit with
    a five-line report. The two models differ: GLM-5.4 handled seven-edit
    documents without one slip; GLM-5.3-flash needed exact code in the prompt
    and had two small slips (closing braces deleted and restored; one
    sentence that would have doubled a word).
-8. **Commit in smaller units.** Two hours of work are one uncommitted blob.
+7. **Commit in smaller units.** Two hours of work are one uncommitted blob.
 
 ## f) NEXT, IN ORDER
 
-1. `docspec_test.go`: diagnose the importer or replace it with the
-   `go/packages` loader; make `TestDocspec` pass; run a negative test (break
-   a README block, expect a failure).
-2. Until then, do not push: either the test passes or the file and the CI
-   step go.
-3. `docs/version.md`: the release version rule, the replace paragraph,
-   `ScriptTagVersioned4`.
-4. `docs/index.md`: the ADR 0002 cell, the ADR 0005 cell, "D4 to D15", and
-   the row for this report.
-5. Design record: a row for `ScriptTagVersioned4`.
+~~1. `docspec_test.go`: diagnose the importer or replace it with the~~ done at `efb3cb0`
+`go/packages` loader; make `TestDocspec` pass; run a negative test (break
+a README block, expect a failure).
+~~2. Until then, do not push: either the test passes or the file and the CI~~ done at `efb3cb0`
+step go.
+~~3. `docs/version.md`: the release version rule, the replace paragraph,~~ done at `efb3cb0`
+`ScriptTagVersioned4`.
+~~4. `docs/index.md`: the ADR 0002 cell, the ADR 0005 cell, "D4 to D15", and~~ done at `efb3cb0`
+the row for this report.
+~~5. Design record: a row for `ScriptTagVersioned4`.~~ done at `efb3cb0`
 6. `go test ./... ./static/... ./htmxtest/... -race -count=1` on the final
-   tree.
-7. Stage the tree, then `buildflow -s nix-hash-fix --fix` for both vendor
-   hashes.
-8. `nix flake check`, then `nix run .#test`.
-9. Pinned lint v2.14.0 with a fresh cache, per module; erraudit v0.8.0 with
-   the CI flags, per module; govulncheck.
-10. `buildflow --fix`; fix or record every remaining warning in `AGENTS.md`.
-11. `gitleaks detect --redact` over the git history; `buildflow -s codespell`;
-    `buildflow -s securitymd`; `stack-drift-check.sh`.
-12. Coverage per module, measured on the final tree.
-13. `TODO_LIST.md` rewrite: the done and stale rows go, the open ones stay.
+tree.
+~~7. Stage the tree, then `buildflow -s nix-hash-fix --fix` for both vendor~~ done at `efb3cb0`
+hashes.
+~~8. `nix flake check`, then `nix run .#test`.~~ done at `efb3cb0`
+~~9. Pinned lint v2.14.0 with a fresh cache, per module; erraudit v0.8.0 with~~ done at `efb3cb0`
+the CI flags, per module; govulncheck.
+~~10. `buildflow --fix`; fix or record every remaining warning in `AGENTS.md`.~~ done at `efb3cb0`
+~~11. `gitleaks detect --redact` over the git history; `buildflow -s codespell`;~~ done at `efb3cb0`
+`buildflow -s securitymd`; `stack-drift-check.sh`.
+~~12. Coverage per module, measured on the final tree.~~ done at `efb3cb0`
+~~13. `TODO_LIST.md` rewrite: the done and stale rows go, the open ones stay.~~ done at `efb3cb0`
 14. Plan log: correct the T20 row, add the rows for 12-04.
 15. Annotate the 11:51 and 15:55 reports; `docs-gates freshness` and
-    `--audit-all` green.
-16. Read-only drift checks: ADR 0001, ADR 0003, ADR 0004, `htmxtest/README.md`,
-    `htmxtest/doc.go`, `docs/static-js.md`.
-17. Commit with a detailed message.
+`--audit-all` green.
+~~16. Read-only drift checks: ADR 0001, ADR 0003, ADR 0004, `htmxtest/README.md`,~~ done at `efb3cb0`
+`htmxtest/doc.go`, `docs/static-js.md`.
+~~17. Commit with a detailed message.~~ done at `efb3cb0`
 18. `gh repo create LarsArtmann/go-htmx --public` with a description and
-    topics like go-datastar; add the remote; push `master`.
+topics like go-datastar; add the remote; push `master`.
 19. Watch CI (test matrix, workspace, lint, erraudit, govulncheck, actionlint,
-    CodeQL, coverage, nix); fix what is red; push until green.
+CodeQL, coverage, nix); fix what is red; push until green.
 20. Cut `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` on the green commit, as
-    annotated tags; push them.
+annotated tags; push them.
 21. Proxy checks: `go list -m -versions` for the three modules; a scratch
-    consumer for each module alone.
+consumer for each module alone.
 22. GitHub Release with the notes from `CHANGELOG.md`, `--prerelease` for a
-    0.x version.
+0.x version.
 23. Fetch the three modules on pkg.go.dev.
 24. `meta set --project go-htmx` for tags and importance, then
-    `meta enrich --project go-htmx`.
+`meta enrich --project go-htmx`.
 25. Post-release commit: the `FEATURES.md` rows "Published on the module
-    proxy", "never run, no remote" and the Renovate row; `AGENTS.md` gotchas
-    that the remote now exists.
+proxy", "never run, no remote" and the Renovate row; `AGENTS.md` gotchas
+that the remote now exists.
 26. T16 in cqrs-htmx: freeze note, parity test, v5 roadmap row, ADR-0062
-    errata.
+errata.
 27. Verify the three cqrs-htmx suspects with a failing test each, then file
-    them upstream.
+them upstream.
 28. T14: the dnsblockd migration with its worked-example doc.
 29. sbts CHANGELOG row for the deleted `htmx_response.go`.
 30. Pointer rows in templ-components, go-appkit and go-service-template.
 31. Cut v0.2.0 after T16 and T14.
 32. Parity review: a `go doc -all` symbol diff against `cqrs-htmx/v4/htmx`
-    and a line-by-line read of the ported files.
-33. Recorder-only `Serve` variant in `htmxtest`.
-34. `triggerEnvelopeOverhead`: 5 instead of 7, or a comment that says why 7.
-35. A trigger set before a failed `Render` stays on the error response:
-    document it, or clear it in the error handler.
+and a line-by-line read of the ported files.
+~~33. Recorder-only `Serve` variant in `htmxtest`.~~ done at `e6a3ba2`
+~~34. `triggerEnvelopeOverhead`: 5 instead of 7, or a comment that says why 7.~~ done at `efb3cb0`
+~~35. A trigger set before a failed `Render` stays on the error response:~~ done at `efb3cb0`
+document it, or clear it in the error handler.
 36. Confirm the `coverage` orphan branch after the first push.
-37. `docs/static-js.md` step 6 after Renovate's first run.
-38. `ROADMAP.md`: `loading-states` in `static` (B10), the website, the demo
-    video and a `go-htmx` skill after v0.2.0.
+~~37. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
+~~38. `ROADMAP.md`: `loading-states` in `static` (B10), the website, the demo~~ done at `d6581a1`
+video and a `go-htmx` skill after v0.2.0.
 39. crush-config lessons: the flash-provider lesson and the replace-rule
-    lesson (go-release and go-modularize forbid what go-datastar ships).
+lesson (go-release and go-modularize forbid what go-datastar ships).
 40. Trash `/tmp/go-htmx-gates`; look at the plan's mermaid PNG once, or drop
-    it.
-41. `CODE_OF_CONDUCT.md` and `SUPPORT.md`: check them against go-datastar's
-    (not read this session).
+it.
+~~41. `CODE_OF_CONDUCT.md` and `SUPPORT.md`: check them against go-datastar's~~ **→ verified on 2026-12-05 against go-datastar: both files are adapted**
+(not read this session).
 
 ## g) Questions for the owner
 

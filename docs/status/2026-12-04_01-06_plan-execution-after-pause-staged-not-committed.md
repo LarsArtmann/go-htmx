@@ -175,67 +175,67 @@ on 2026-12-03). Everything since is staged, 89 files, 9268 insertions.
 
 Sorted by impact first.
 
-1. Commit the tree with a detailed message (the owner's word).
-2. Review the port line by line against `cqrs-htmx/v4/htmx`: `htmx.go`,
-   `response.go`, `redirect.go`, `notify.go`, `middleware.go`,
-   `method_override.go`, `scope.go`; write the symbol diff into the plan log.
-3. Confirm or flip the four design defaults (O2).
+~~1. Commit the tree with a detailed message (the owner's word).~~ done at `d6581a1`
+~~2. Review the port line by line against `cqrs-htmx/v4/htmx`: `htmx.go`,~~ → routed to TODO_LIST Correctness and parity "Parity review of the port" row
+`response.go`, `redirect.go`, `notify.go`, `middleware.go`,
+`method_override.go`, `scope.go`; write the symbol diff into the plan log.
+~~3. Confirm or flip the four design defaults (O2).~~ done at `efb3cb0`
 4. Cut local tags `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` on the commit.
-5. Decide the `Render` contract: writes or returns, not both.
-6. Give the render failure its own public sentence in `SafeDetail`.
-7. Decide whether the `htmxtest` vendor hash tax is accepted, or the flake
-   vendors differently (O5 for the BuildFlow side).
-8. Triage the 72 buildflow warnings: fix or record.
+~~5. Decide the `Render` contract: writes or returns, not both.~~ done at `efb3cb0`
+~~6. Give the render failure its own public sentence in `SafeDetail`.~~ done at `efb3cb0`
+~~7. Decide whether the `htmxtest` vendor hash tax is accepted, or the flake~~ decided on 2026-12-04: accepted; buildflow -s nix-hash-fix --fix repairs the hash (AGENTS.md)
+vendors differently (O5 for the BuildFlow side).
+~~8. Triage the 72 buildflow warnings: fix or record.~~ done at `efb3cb0`
 9. Create the remote (O1), push, watch the first CI run.
 10. `go list -m` for both tags on the proxy; build a scratch consumer.
-11. Bump `htmxtest/go.mod` to the real root version; write the release
-    checklist line that says so.
-12. Write `docs/version.md` (lockstep per-module tags).
-13. Run golangci-lint v2.14.0 with a fresh cache.
-14. Re-run `nix flake check` and the CI-flag erraudit after the last edits.
+~~11. Bump `htmxtest/go.mod` to the real root version; write the release~~ done at `efb3cb0`
+checklist line that says so.
+~~12. Write `docs/version.md` (lockstep per-module tags).~~ done at `e6a3ba2`
+~~13. Run golangci-lint v2.14.0 with a fresh cache.~~ done at `e6a3ba2`
+~~14. Re-run `nix flake check` and the CI-flag erraudit after the last edits.~~ done at `e6a3ba2`, `34027cc`
 15. `meta enrich --project go-htmx` once the tags exist.
 16. Decide the `meta` tags and importance (O4).
 17. Pointer rows in templ-components, go-appkit, go-service-template (O5).
 18. T16: parity test in cqrs-htmx (O1, O5).
-19. T14: dnsblockd migration (O1, O5).
+19. ~~T14: dnsblockd migration (O1, O5).~~ → routed to TODO_LIST Other repositories "(repo: dnsblockd) T14" row
 20. Verify the three cqrs-htmx suspects with a failing test each, then file.
-21. Example test for every README snippet.
-22. Recorder-only `Serve` variant so examples need no `noopTB`.
-23. Decide Ginkgo or stdlib for `htmxtest` consumers.
-24. Turn `embeddedExtensions()` back into a package-level value behind a
-    documented `nolint`, or a `sync.OnceValue`.
+~~21. Example test for every README snippet.~~ done at `efb3cb0`
+~~22. Recorder-only `Serve` variant so examples need no `noopTB`.~~ done at `e6a3ba2`
+~~23. Decide Ginkgo or stdlib for `htmxtest` consumers.~~ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions)
+~~24. Turn `embeddedExtensions()` back into a package-level value behind a~~ done at `e6a3ba2`
+documented `nolint`, or a `sync.OnceValue`.
 25. `docs/version.md` link from the README install section.
-26. `CODE_OF_CONDUCT` and `SUPPORT` files.
-27. Update `docs/static-js.md` step 6 after the first Renovate run.
+~~26. `CODE_OF_CONDUCT` and `SUPPORT` files.~~ done at `e6a3ba2`
+~~27. Update `docs/static-js.md` step 6 after the first Renovate run.~~ done at `efb3cb0`
 28. Coverage badge: confirm the workflow's output path once CI runs.
 29. Add a CHANGELOG entry for v0.1.0 on the release (the file has it under
-    0.1.0 already; check the date when the tag is cut).
-30. `go mod tidy` in all three modules once more before the tag, then the
-    drift check.
-31. Decide B10: ship `loading-states` in `static`?
-32. Add a fuzz target for `SafeRedirectPath` and `ParseRequest`.
-33. Render the HTML brief in a browser once one is available.
-34. Decide on the dead build cache mounts (`GOCACHE` under `/mnt`) that
-    buildflow warns about; not this repo, but it slows every gate run.
-35. Website, demo video, `go-htmx` skill after v0.2.0 (B9).
-36. B1 to B3 adoption waves: 10 apps off raw `Hx-Request`, 15 apps onto
-    `ScriptHandler`, 26 apps onto `Render`.
-37. B4 page-head plan with templ-components.
-38. B5 URL list-state plan.
-39. B6: the cqrs-htmx v5 cutover (delete `htmx/` and `htmx_reexport.go`, port the render family; ROADMAP row B6).
-40. B7, B8 templ-components v2 and the client error listener.
+0.1.0 already; check the date when the tag is cut).
+~~30. `go mod tidy` in all three modules once more before the tag, then the~~ done at `efb3cb0`
+drift check.
+~~31. Decide B10: ship `loading-states` in `static`?~~ → routed to ROADMAP Waves B10 row
+~~32. Add a fuzz target for `SafeRedirectPath` and `ParseRequest`.~~ → routed to ROADMAP Raw ideas row (the fuzzing workflow)
+~~33. Render the HTML brief in a browser once one is available.~~ not done: needs a browser; the brief is a dated artifact and nothing depends on it
+~~34. Decide on the dead build cache mounts (`GOCACHE` under `/mnt`) that~~ not a task of this repository: a machine setting; buildflow doctor reports the cache mounts
+buildflow warns about; not this repo, but it slows every gate run.
+~~35. Website, demo video, `go-htmx` skill after v0.2.0 (B9).~~ → routed to ROADMAP Waves B9 row
+~~36. B1 to B3 adoption waves: 10 apps off raw `Hx-Request`, 15 apps onto~~ → routed to ROADMAP Waves rows B1 to B3
+`ScriptHandler`, 26 apps onto `Render`.
+~~37. B4 page-head plan with templ-components.~~ → routed to ROADMAP Waves B4 row
+~~38. B5 URL list-state plan.~~ → routed to ROADMAP Waves B5 row
+~~39. B6: the cqrs-htmx v5 cutover (delete `htmx/` and `htmx_reexport.go`, port the render family; ROADMAP row B6).~~ → routed to ROADMAP Waves B6 row
+~~40. B7, B8 templ-components v2 and the client error listener.~~ → routed to ROADMAP Waves rows B7 and B8
 41. Correct the T20 row in the plan log to match what was actually re-run.
-42. Reduce the plan's mermaid artifacts or drop them.
-43. Add the stack drift check to CI so T01 stays true.
+~~42. Reduce the plan's mermaid artifacts or drop them.~~ kept: the plan carries one mermaid block, its execution graph; there is no image file to drop
+~~43. Add the stack drift check to CI so T01 stays true.~~ resolved: TestRootModuleRequiresOnlyApprovedFirstPartyModules is the CI gate of the dependency policy; the skill script stays a local check
 44. Record the flash-provider lesson in the crush-config lessons file.
-45. A `CONTRIBUTING.md` written for this repo (the buildflow-generated one
-    names the wrong commands: `golangci-lint run` directly).
-46. Decide the `htmxtest` module's license header and `meta license` entry.
-47. Check that `.config/metadata.yaml` belongs in git (go-datastar keeps it).
-48. Confirm the coverage workflow's `go1.27.1` cache-key literal against the
-    1.27.3 pin.
-49. Add `Allow` header to the 405 test table for `ServeAsset` if not there.
-50. Close O5 for sbts: the deletion is staged there, uncommitted.
+~~45. A `CONTRIBUTING.md` written for this repo (the buildflow-generated one~~ done at `e6a3ba2`
+names the wrong commands: `golangci-lint run` directly).
+~~46. Decide the `htmxtest` module's license header and `meta license` entry.~~ decided: no license header comments (the MIT LICENSE file is the license); meta get has no license field
+~~47. Check that `.config/metadata.yaml` belongs in git (go-datastar keeps it).~~ decided on 2026-12-04: tracked, like go-datastar
+~~48. Confirm the coverage workflow's `go1.27.1` cache-key literal against the~~ resolved: the coverage workflow has no cache key (setup-go caches); the lint cache key names go1.27.4
+1.27.3 pin.
+~~49. Add `Allow` header to the 405 test table for `ServeAsset` if not there.~~ verified on 2026-12-05: the 405 table has asserted Allow since `d6581a1`
+50. ~~Close O5 for sbts: the deletion is staged there, uncommitted.~~ → routed to TODO_LIST Other repositories "(repo: sbts) CHANGELOG row" row
 
 ## g) Questions I cannot answer myself
 

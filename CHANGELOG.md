@@ -6,7 +6,7 @@ follows [Keep a Changelog](https://keepachangelog.com), versions follow
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-04
+## [0.1.0] - 2026-12-06
 
 First cut. Three modules on one commit, tagged `v0.1.0`,
 `static/v0.1.0` and `htmxtest/v0.1.0`.
@@ -50,6 +50,19 @@ First cut. Three modules on one commit, tagged `v0.1.0`,
   `ext/idiomorph.min.js` 0.8.0, embedded, with version constants, accessor
   functions and sha256 pins in the tests.
 
+### Added (test kit, `github.com/larsartmann/go-htmx/htmxtest`)
+
+- Request factories: `Request`, `PageRequest` and the `With*` options.
+- Render helpers: `StringRenderer`, `FailingRenderer`, `Render`,
+  `MustRender`.
+- `Serve(t, h, r)` and `Record(h, r)` run a handler and return the recorder.
+- Header inspection: `TriggerNames`, `HasTrigger`, `TriggerDetail`, `HasOOB`,
+  `HasScript`.
+- Assertions: `AssertStatus`, `AssertBody`, `AssertHeader`, `AssertTrigger`,
+  `AssertTriggerIn`, `AssertNoTrigger`, `AssertRedirect`, `AssertNoRedirect`,
+  `AssertRefresh`, `AssertNoRefresh`, `AssertRetarget`, `AssertOOB`,
+  `AssertNoScripts`, `AssertScope`.
+
 ### Changed against `cqrs-htmx/v4/htmx`
 
 - Cache headers of every asset handler: content-hash ETag and
@@ -69,17 +82,3 @@ First cut. Three modules on one commit, tagged `v0.1.0`,
   `cqrs-htmx`.
 - The CI and flake erraudit pin is v0.8.0: v0.3.0 predates
   `--enforce-go-error-family`.
-
-
-### Added (test kit, `github.com/larsartmann/go-htmx/htmxtest`)
-
-- Request factories: `Request`, `PageRequest` and the `With*` options.
-- Render helpers: `StringRenderer`, `FailingRenderer`, `Render`,
-  `MustRender`.
-- `Serve(t, h, r)` and `Record(h, r)` run a handler and return the recorder.
-- Header inspection: `TriggerNames`, `HasTrigger`, `TriggerDetail`, `HasOOB`,
-  `HasScript`.
-- Assertions: `AssertStatus`, `AssertBody`, `AssertHeader`, `AssertTrigger`,
-  `AssertTriggerIn`, `AssertNoTrigger`, `AssertRedirect`, `AssertNoRedirect`,
-  `AssertRefresh`, `AssertNoRefresh`, `AssertRetarget`, `AssertOOB`,
-  `AssertNoScripts`, `AssertScope`.

@@ -124,53 +124,53 @@ about the current tree.
 
 ## f) NEXT, IN ORDER
 
-1. `errors_test.go`: fix lines 310 to 317, add the three entries.
-2. `render_test.go`: the five-entry failure table and the `ErrorHandler` spec.
-3. `example_test.go` line 141 and `htmxtest/e2e_test.go` line 30; move the
-   `itemsLoaded` trigger before `Render` in the e2e handler.
-4. `doc.go` line 33.
-5. `go vet ./... ./static/... ./htmxtest/...`, then `go test ./... ./static/... ./htmxtest/... -race -count=1`.
-6. README: handler snippet without the hook (`itemsError(w, r, err)`), line 73, table line 102, the flash sentence.
-7. Design record: D6 rewritten, D7 gains `Detail`, rows for the flash text and the release model; ADR 0005, `FEATURES.md` line 16, `CHANGELOG.md` line 30, `docs/DOMAIN_LANGUAGE.md`.
-8. `AGENTS.md`: the D6 line, the release model, the gotchas.
-9. `go.mod` files: `go mod edit -require` for the three sibling requires to `v0.1.0`; `GOWORK=off go mod tidy -diff` per module.
-10. `module_boundary_test.go`: one release version per sibling require, one version across the three modules, a relative replace for every sibling require.
-11. `ci.yml` "Replace directive audit" and the flake `test` app: also fail on `00010101000000`, `v0.0.0` and any pseudo-version.
-12. `buildflow -s nix-hash-fix --fix` for both vendor hashes after the `go.mod` edits.
-13. `nix flake check` on the final tree.
-14. Pinned lint v2.14.0 with a fresh cache, erraudit v0.8.0 with the CI flags, per module.
-15. `buildflow --fix` again; record the remaining warnings in `AGENTS.md` as deliberate non-fixes or fix them.
-16. Rewrite `TODO_LIST.md`: close the 14 rows of the 11:51 report and this session's.
+~~1. `errors_test.go`: fix lines 310 to 317, add the three entries.~~ done at `efb3cb0`
+~~2. `render_test.go`: the five-entry failure table and the `ErrorHandler` spec.~~ done at `efb3cb0`
+~~3. `example_test.go` line 141 and `htmxtest/e2e_test.go` line 30; move the~~ done at `efb3cb0`
+`itemsLoaded` trigger before `Render` in the e2e handler.
+~~4. `doc.go` line 33.~~ done at `efb3cb0`
+~~5. `go vet ./... ./static/... ./htmxtest/...`, then `go test ./... ./static/... ./htmxtest/... -race -count=1`.~~ done at `efb3cb0`
+~~6. README: handler snippet without the hook (`itemsError(w, r, err)`), line 73, table line 102, the flash sentence.~~ done at `efb3cb0`
+~~7. Design record: D6 rewritten, D7 gains `Detail`, rows for the flash text and the release model; ADR 0005, `FEATURES.md` line 16, `CHANGELOG.md` line 30, `docs/DOMAIN_LANGUAGE.md`.~~ done at `efb3cb0`
+~~8. `AGENTS.md`: the D6 line, the release model, the gotchas.~~ done at `efb3cb0`
+~~9. `go.mod` files: `go mod edit -require` for the three sibling requires to `v0.1.0`; `GOWORK=off go mod tidy -diff` per module.~~ done at `efb3cb0`
+~~10. `module_boundary_test.go`: one release version per sibling require, one version across the three modules, a relative replace for every sibling require.~~ done at `efb3cb0`
+~~11. `ci.yml` "Replace directive audit" and the flake `test` app: also fail on `00010101000000`, `v0.0.0` and any pseudo-version.~~ done at `efb3cb0`
+~~12. `buildflow -s nix-hash-fix --fix` for both vendor hashes after the `go.mod` edits.~~ done at `efb3cb0`
+~~13. `nix flake check` on the final tree.~~ done at `efb3cb0`
+~~14. Pinned lint v2.14.0 with a fresh cache, erraudit v0.8.0 with the CI flags, per module.~~ done at `efb3cb0`
+~~15. `buildflow --fix` again; record the remaining warnings in `AGENTS.md` as deliberate non-fixes or fix them.~~ done at `efb3cb0`
+~~16. Rewrite `TODO_LIST.md`: close the 14 rows of the 11:51 report and this session's.~~ done at `efb3cb0`
 17. Plan log: correct the T20 row (lines 563 to 564), add the rows for 12-04.
-18. `docs/index.md`: the row for this report.
+~~18. `docs/index.md`: the row for this report.~~ done at `efb3cb0`
 19. `docs-gates freshness` and `audit-all` green.
-20. actionlint, `buildflow -s securitymd`, `stack-drift-check.sh`, `buildflow -s codespell`.
-21. `gitleaks detect --redact` over the git history, not `--no-git`: the whole history goes public.
-22. Coverage per module, re-measured on the final tree.
-23. README example tests for the mount snippet, `CDNScriptTag`, `ExtensionHandler`, `ScriptHandler4` with the htmx 4 note.
-24. Commit with a detailed message.
+~~20. actionlint, `buildflow -s securitymd`, `stack-drift-check.sh`, `buildflow -s codespell`.~~ done at `efb3cb0`
+~~21. `gitleaks detect --redact` over the git history, not `--no-git`: the whole history goes public.~~ done at `efb3cb0`
+~~22. Coverage per module, re-measured on the final tree.~~ done at `efb3cb0`
+~~23. README example tests for the mount snippet, `CDNScriptTag`, `ExtensionHandler`, `ScriptHandler4` with the htmx 4 note.~~ done at `efb3cb0`
+~~24. Commit with a detailed message.~~ done at `efb3cb0`
 25. Check the name is free, then `gh repo create LarsArtmann/go-htmx --public` with a description and topics like go-datastar; add the remote; push `master`.
-26. Watch CI: test matrix, workspace, lint, erraudit, govulncheck, actionlint, codeql, coverage, nix.
+26. ~~Watch CI: test matrix, workspace, lint, erraudit, govulncheck, actionlint, codeql, coverage, nix.~~ → routed to TODO_LIST Release "Publish and release v0.1.0" row
 27. Fix what CI shows red; push until the release commit is green.
 28. Cut `v0.1.0`, `static/v0.1.0`, `htmxtest/v0.1.0` on that commit; push the tags.
 29. Proxy checks: `go list -m -versions` for the three modules; a scratch consumer for each module alone.
 30. GitHub Release with the notes from `CHANGELOG.md`.
 31. Fetch the three modules on pkg.go.dev.
-32. README Install paragraph: drop "until then use a `replace`".
+32. ~~README Install paragraph: drop "until then use a `replace`".~~ done at `efb3cb0`
 33. `meta enrich --project go-htmx`.
 34. T16 in cqrs-htmx: freeze note, parity test, v5 roadmap row, ADR-0062 errata.
 35. T14: the dnsblockd migration with its worked-example doc.
 36. sbts CHANGELOG row; pointer rows in templ-components, go-appkit, go-service-template.
 37. Verify the three cqrs-htmx suspects with a failing test each, then file them.
 38. Fleet lesson for crush-config: go-release and go-modularize forbid replaces in a published `go.mod`, go-datastar ships with them and resolves; one rule is needed.
-39. `docs/static-js.md` step 6 after Renovate's first run.
-40. `triggerEnvelopeOverhead`: 5 instead of 7, or a comment that says why 7.
+~~39. `docs/static-js.md` step 6 after Renovate's first run.~~ done at `efb3cb0`
+~~40. `triggerEnvelopeOverhead`: 5 instead of 7, or a comment that says why 7.~~ done at `efb3cb0`
 41. Confirm the `coverage` orphan branch appears after the first push.
-42. Decide Ginkgo in `htmxtest`; decide B10 (`loading-states` in `static`).
+~~42. Decide Ginkgo in `htmxtest`; decide B10 (`loading-states` in `static`).~~ **→ decided on 2026-12-04: htmxtest stays on the standard library (AGENTS.md, Conventions); the loading-states question is routed to ROADMAP.md Waves row B10**
 43. O4: meta tags and importance.
 44. Flash-provider lesson in the crush-config lessons file.
 45. Trash `/tmp/go-htmx-gates`, this session's scratch.
-46. Website, demo video and a `go-htmx` skill after v0.2.0.
+~~46. Website, demo video and a `go-htmx` skill after v0.2.0.~~ **→ routed to ROADMAP.md Waves row B9**
 
 ## g) Questions for the owner
 

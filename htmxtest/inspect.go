@@ -259,7 +259,7 @@ func attribute(tag, name string) (string, bool) {
 
 		var value string
 		if index < len(tag) && tag[index] == '=' {
-			value, index = attributeValue(tag, index+1)
+			value, index = attributeValue(tag, skipBlanks(tag, index+1))
 		}
 
 		if strings.EqualFold(attributeName, name) {

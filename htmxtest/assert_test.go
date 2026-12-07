@@ -13,8 +13,8 @@ import (
 )
 
 type assertionCase struct {
-	name string
-	rec  *httptest.ResponseRecorder
+	name   string
+	rec    *httptest.ResponseRecorder
 	assert func(testing.TB, *httptest.ResponseRecorder)
 	fails  string
 }
@@ -55,7 +55,12 @@ func assertionCases() []assertionCase {
 	none := response(http.StatusOK, "")
 	list := response(http.StatusOK, `<ul id="items"><li>saved</li></ul>`)
 	envelope := response(http.StatusOK, `<div id="flash" hx-swap-oob="true">saved</div>`)
-	toast := response(http.StatusOK, "", htmx.HeaderTrigger, `{"toast":{"kind":"success","message":"Saved"}}`)
+	toast := response(
+		http.StatusOK,
+		"",
+		htmx.HeaderTrigger,
+		`{"toast":{"kind":"success","message":"Saved"}}`,
+	)
 
 	flash := response(http.StatusOK, pageCouldNotBeDisplayed,
 		htmx.HeaderRetarget, "#flash",
@@ -149,15 +154,15 @@ func assertionCases() []assertionCase {
 			fails:  `htmxtest.AssertTrigger: "deleted" does not name "saved"`,
 		},
 		{
-			name: "AssertTriggerIn passes",
-			rec: response(http.StatusOK, "", htmx.HeaderTriggerAfterSwap, `{"saved":{"id":1}}`),
+			name:   "AssertTriggerIn passes",
+			rec:    response(http.StatusOK, "", htmx.HeaderTriggerAfterSwap, `{"saved":{"id":1}}`),
 			assert: triggerIn(htmx.HeaderTriggerAfterSwap, "saved"),
 		},
 		{
-			name: "AssertTriggerIn names the header",
-			rec:  response(http.StatusOK, "", htmx.HeaderTriggerAfterSettle, "deleted"),
+			name:   "AssertTriggerIn names the header",
+			rec:    response(http.StatusOK, "", htmx.HeaderTriggerAfterSettle, "deleted"),
 			assert: triggerIn(htmx.HeaderTriggerAfterSettle, "saved"),
-			fails: `htmxtest.AssertTriggerIn: Hx-Trigger-After-Settle: "deleted" does not name "saved"`,
+			fails:  `htmxtest.AssertTriggerIn: Hx-Trigger-After-Settle: "deleted" does not name "saved"`,
 		},
 		{
 			name:   "AssertNoTrigger passes another event",
@@ -246,10 +251,10 @@ func assertionCases() []assertionCase {
 			fails:  `htmxtest.AssertNoRedirect: the response redirects: Location is "/items"`,
 		},
 		{
-			name: "AssertNoRedirect names both headers",
-			rec: response(http.StatusOK, "", htmx.HeaderRedirect, "/a", "Location", "/b"),
+			name:   "AssertNoRedirect names both headers",
+			rec:    response(http.StatusOK, "", htmx.HeaderRedirect, "/a", "Location", "/b"),
 			assert: noRedirect,
-			fails: `htmxtest.AssertNoRedirect: the response redirects: Hx-Redirect is "/a", Location is "/b"`,
+			fails:  `htmxtest.AssertNoRedirect: the response redirects: Hx-Redirect is "/a", Location is "/b"`,
 		},
 		{
 			name:   "AssertLocation passes the plain URL",
@@ -392,7 +397,14 @@ func assertionCases() []assertionCase {
 		},
 		{
 			name: "AssertHtmxHeaders passes the exact set",
-			rec: response(http.StatusOK, "", htmx.HeaderRetarget, "#flash", htmx.HeaderReswap, "innerHTML"),
+			rec: response(
+				http.StatusOK,
+				"",
+				htmx.HeaderRetarget,
+				"#flash",
+				htmx.HeaderReswap,
+				"innerHTML",
+			),
 			assert: htmxHeaders(map[string]string{
 				htmx.HeaderRetarget:                "#flash",
 				strings.ToLower(htmx.HeaderReswap): "innerHTML",
@@ -405,7 +417,14 @@ func assertionCases() []assertionCase {
 		},
 		{
 			name: "AssertHtmxHeaders lists got and want",
-			rec: response(http.StatusOK, "", htmx.HeaderRetarget, "#flash", htmx.HeaderTrigger, "saved"),
+			rec: response(
+				http.StatusOK,
+				"",
+				htmx.HeaderRetarget,
+				"#flash",
+				htmx.HeaderTrigger,
+				"saved",
+			),
 			assert: htmxHeaders(map[string]string{
 				htmx.HeaderRetarget: "#flash",
 				htmx.HeaderReswap:   "innerHTML",
@@ -502,7 +521,9 @@ func noTrigger(event string) func(testing.TB, *httptest.ResponseRecorder) {
 }
 
 func triggerDetail(event string, want any) func(testing.TB, *httptest.ResponseRecorder) {
-	return func(tb testing.TB, rec *httptest.ResponseRecorder) { htmxtest.AssertTriggerDetail(tb, rec, event, want) }
+	return func(tb testing.TB, rec *httptest.ResponseRecorder) {
+		htmxtest.AssertTriggerDetail(tb, rec, event, want)
+	}
 }
 
 func redirect(path string) func(testing.TB, *httptest.ResponseRecorder) {
@@ -579,7 +600,11 @@ func failureMessage(t *testing.T, run func(testing.TB)) string {
 	run(probe)
 
 	if len(probe.messages) != 1 {
-		t.Fatalf("the assertion reported %d messages %q, want exactly one", len(probe.messages), probe.messages)
+		t.Fatalf(
+			"the assertion reported %d messages %q, want exactly one",
+			len(probe.messages),
+			probe.messages,
+		)
 	}
 
 	return probe.messages[0]
@@ -587,6 +612,7 @@ func failureMessage(t *testing.T, run func(testing.TB)) string {
 
 type reportingTB struct {
 	testing.TB
+
 	messages []string
 }
 

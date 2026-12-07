@@ -254,7 +254,7 @@ func TestRequestOptions(t *testing.T) {
 			},
 		},
 		{
-		name: "WithBody leaves the content type out when it is empty",
+			name: "WithBody leaves the content type out when it is empty",
 			opts: []htmxtest.RequestOption{htmxtest.WithBody(strings.NewReader("x"), "")},
 			check: func(t *testing.T, r *http.Request) {
 				if got := r.Header.Get("Content-Type"); got != "" {
@@ -312,9 +312,24 @@ func TestWithBody(t *testing.T) {
 		want   string
 		length int64
 	}{
-		{"a bytes.Buffer has its length", func() io.Reader { return bytes.NewBufferString("abc") }, "abc", 3},
-		{"a bytes.Reader has its length", func() io.Reader { return bytes.NewReader([]byte("ab")) }, "ab", 2},
-		{"a strings.Reader has its length", func() io.Reader { return strings.NewReader("a") }, "a", 1},
+		{
+			"a bytes.Buffer has its length",
+			func() io.Reader { return bytes.NewBufferString("abc") },
+			"abc",
+			3,
+		},
+		{
+			"a bytes.Reader has its length",
+			func() io.Reader { return bytes.NewReader([]byte("ab")) },
+			"ab",
+			2,
+		},
+		{
+			"a strings.Reader has its length",
+			func() io.Reader { return strings.NewReader("a") },
+			"a",
+			1,
+		},
 		{
 			"any other reader has an unknown length",
 			func() io.Reader { return io.MultiReader(strings.NewReader("a")) },
@@ -331,6 +346,7 @@ func TestWithBody(t *testing.T) {
 				t.Parallel()
 
 				r := factory.build(htmxtest.WithBody(tt.body(), "text/plain"))
+
 				body, err := io.ReadAll(r.Body)
 				if string(body) != tt.want || r.ContentLength != tt.length || err != nil {
 					t.Fatalf("body %q, content length %d, err %v; want %q and %d",

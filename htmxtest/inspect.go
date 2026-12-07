@@ -47,7 +47,7 @@ func TriggerNames(headerValue string) []string {
 	}
 
 	names := make([]string, 0, strings.Count(value, ",")+1)
-	for _, part := range strings.Split(value, ",") {
+	for part := range strings.SplitSeq(value, ",") {
 		if name := strings.TrimSpace(part); name != "" {
 			names = append(names, name)
 		}
@@ -117,6 +117,7 @@ func HasOOB(body, id string) bool {
 		index += next
 
 		var tag string
+
 		tag, index = nextTag(body, index)
 		if isOOBTag(tag, id) {
 			return true
@@ -321,7 +322,11 @@ func skipBlanks(s string, start int) int {
 // skipSeparators returns the first index at or after start that is neither a
 // blank nor the slash of a self-closing tag.
 func skipSeparators(s string, start int) int {
-	return scanUntil(s, start, func(current byte) bool { return !isBlank(current) && current != '/' })
+	return scanUntil(
+		s,
+		start,
+		func(current byte) bool { return !isBlank(current) && current != '/' },
+	)
 }
 
 func isAttributeNameEnd(current byte) bool {
@@ -335,5 +340,6 @@ func isTagNameStart(current byte) bool {
 // isBlank reports whether current is an HTML blank: space, tab, form feed,
 // carriage return or line feed.
 func isBlank(current byte) bool {
-	return current == ' ' || current == '\t' || current == '\f' || current == '\r' || current == '\n'
+	return current == ' ' || current == '\t' || current == '\f' || current == '\r' ||
+		current == '\n'
 }

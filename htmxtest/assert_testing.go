@@ -55,7 +55,11 @@ func AssertBodyContains(tb testing.TB, rec *httptest.ResponseRecorder, substr st
 	tb.Helper()
 
 	if got := rec.Body.String(); !strings.Contains(got, substr) {
-		tb.Fatalf("htmxtest.AssertBodyContains: the body does not contain %q; body: %s", substr, got)
+		tb.Fatalf(
+			"htmxtest.AssertBodyContains: the body does not contain %q; body: %s",
+			substr,
+			got,
+		)
 	}
 }
 
@@ -71,7 +75,11 @@ func AssertBodyJSON(tb testing.TB, rec *httptest.ResponseRecorder, want any) {
 	}
 
 	if got := rec.Body.String(); !sameJSON([]byte(got), encoded) {
-		tb.Fatalf("htmxtest.AssertBodyJSON: the body is not the JSON of the value; body: %s, want: %s", got, encoded)
+		tb.Fatalf(
+			"htmxtest.AssertBodyJSON: the body is not the JSON of the value; body: %s, want: %s",
+			got,
+			encoded,
+		)
 	}
 }
 
@@ -110,9 +118,14 @@ func AssertTriggerDetail(tb testing.TB, rec *httptest.ResponseRecorder, event st
 	tb.Helper()
 
 	header := rec.Header().Get(htmx.HeaderTrigger)
+
 	raw, ok := triggerDetail(header, event)
 	if !ok {
-		tb.Fatalf("htmxtest.AssertTriggerDetail: Hx-Trigger %q does not name %q with a detail", header, event)
+		tb.Fatalf(
+			"htmxtest.AssertTriggerDetail: Hx-Trigger %q does not name %q with a detail",
+			header,
+			event,
+		)
 
 		return
 	}
@@ -276,7 +289,10 @@ func AssertHtmxHeaders(tb testing.TB, rec *httptest.ResponseRecorder, want map[s
 	for name, value := range want {
 		canonical := textproto.CanonicalMIMEHeaderKey(name)
 		if !strings.HasPrefix(canonical, htmxHeaderPrefix) {
-			tb.Fatalf("htmxtest.AssertHtmxHeaders: %s is no Hx-* header; assert it with AssertHeader", name)
+			tb.Fatalf(
+				"htmxtest.AssertHtmxHeaders: %s is no Hx-* header; assert it with AssertHeader",
+				name,
+			)
 
 			return
 		}
@@ -320,7 +336,10 @@ func AssertFlash(
 
 	carried := HtmxHeaders(rec.Header())
 	if got := carried[htmx.HeaderRetarget]; got != target {
-		problems = append(problems, fmt.Sprintf("%s is %q, not %q", htmx.HeaderRetarget, got, target))
+		problems = append(
+			problems,
+			fmt.Sprintf("%s is %q, not %q", htmx.HeaderRetarget, got, target),
+		)
 	}
 
 	if got := carried[htmx.HeaderReswap]; got != string(swap) {
@@ -335,7 +354,10 @@ func AssertFlash(
 	}
 
 	if got := rec.Header().Get("Content-Type"); got != htmx.ContentTypePlain {
-		problems = append(problems, fmt.Sprintf("Content-Type is %q, not %q", got, htmx.ContentTypePlain))
+		problems = append(
+			problems,
+			fmt.Sprintf("Content-Type is %q, not %q", got, htmx.ContentTypePlain),
+		)
 	}
 
 	if got := rec.Body.String(); got != detail {

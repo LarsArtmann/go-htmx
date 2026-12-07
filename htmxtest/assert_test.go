@@ -26,25 +26,26 @@ func TestAssertions(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
+			probe := &reportingTB{}
+			tt.assert(probe, tt.rec)
+
+			// Every assertion marks itself as a test helper, so a
+			// failure names the line of the test, not a line of the kit.
+			if probe.helpers == 0 {
+				t.Fatal("the assertion does not mark itself as a test helper")
+			}
+
 			if tt.fails == "" {
+				if len(probe.messages) != 0 {
+					t.Fatalf("the assertion reported %q where it had to pass", probe.messages)
+				}
+
 				tt.assert(t, tt.rec)
 
 				return
 			}
 
-			// A wanted message with an ellipsis in it has text of
-			// encoding/json where the ellipsis is.
-			prefix, suffix, elided := strings.Cut(tt.fails, "…")
-			if !elided {
-				assertFails(t, tt.fails, func(tb testing.TB) { tt.assert(tb, tt.rec) })
-
-				return
-			}
-
-			got := failureMessage(t, func(tb testing.TB) { tt.assert(tb, tt.rec) })
-			if !strings.HasPrefix(got, prefix) || !strings.HasSuffix(got, suffix) {
-				t.Fatalf("failure message:\ngot  %q\nwant %s…%s", got, prefix, suffix)
-			}
+			assertReported(t, probe, tt.fails)
 		})
 	}
 }
@@ -135,7 +136,7 @@ func assertionCases() []assertionCase {
 			name:   "AssertBodyJSON reports a value that cannot be encoded",
 			rec:    none,
 			assert: bodyJSON(unencodable{}),
-			fails:  "htmxtest.AssertBodyJSON: want cannot be encoded as JSON: …the fixture cannot be encoded",
+			fails:  "htmxtest.AssertBodyJSON: want cannot be encoded as JSON: <json>the fixture cannot be encoded",
 		},
 		{
 			name:   "AssertTrigger passes a name of the list",
@@ -221,7 +222,7 @@ func assertionCases() []assertionCase {
 			name:   "AssertTriggerDetail reports a value that cannot be encoded",
 			rec:    toast,
 			assert: triggerDetail("toast", unencodable{}),
-			fails:  "htmxtest.AssertTriggerDetail: want cannot be encoded as JSON: …the fixture cannot be encoded",
+			fails:  "htmxtest.AssertTriggerDetail: want cannot be encoded as JSON: <json>the fixture cannot be encoded",
 		},
 		{
 			name:   "AssertRedirect passes Hx-Redirect",
@@ -486,6 +487,18 @@ func TestAssertScope(t *testing.T) {
 	})
 }
 
+func TestServeMarksItselfAsATestHelper(t *testing.T) {
+	t.Parallel()
+
+	probe := &reportingTB{}
+
+	got := htmxtest.Serve(probe, http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}), htmxtest.PageRequest())
+
+	if probe.helpers != 1 || len(probe.messages) != 0 || got == nil {
+		t.Fatalf("helpers %d, messages %q, recorder %v", probe.helpers, probe.messages, got)
+	}
+}
+
 func status(want int) func(testing.TB, *httptest.ResponseRecorder) {
 	return func(tb testing.TB, rec *httptest.ResponseRecorder) { htmxtest.AssertStatus(tb, rec, want) }
 }
@@ -586,18 +599,17 @@ func flashIn(
 func assertFails(t *testing.T, want string, run func(testing.TB)) {
 	t.Helper()
 
-	if got := failureMessage(t, run); got != want {
-		t.Fatalf("failure message:\ngot  %q\nwant %q", got, want)
-	}
-}
-
-// failureMessage runs an assertion against a stand-in test and returns the
-// one message it reports.
-func failureMessage(t *testing.T, run func(testing.TB)) string {
-	t.Helper()
-
 	probe := &reportingTB{}
 	run(probe)
+
+	assertReported(t, probe, want)
+}
+
+// assertReported checks that an assertion run against the stand-in test
+// reported one message, want. A want with <json> in it has the text of
+// encoding/json there.
+func assertReported(t *testing.T, probe *reportingTB, want string) {
+	t.Helper()
 
 	if len(probe.messages) != 1 {
 		t.Fatalf(
@@ -605,18 +617,34 @@ func failureMessage(t *testing.T, run func(testing.TB)) string {
 			len(probe.messages),
 			probe.messages,
 		)
+
+		return
 	}
 
-	return probe.messages[0]
+	got := probe.messages[0]
+
+	prefix, suffix, elided := strings.Cut(want, "<json>")
+	if elided {
+		if !strings.HasPrefix(got, prefix) || !strings.HasSuffix(got, suffix) {
+			t.Fatalf("failure message:\ngot  %q\nwant %s<json>%s", got, prefix, suffix)
+		}
+
+		return
+	}
+
+	if got != want {
+		t.Fatalf("failure message:\ngot  %q\nwant %q", got, want)
+	}
 }
 
 type reportingTB struct {
 	testing.TB
 
 	messages []string
+	helpers  int
 }
 
-func (r *reportingTB) Helper() {}
+func (r *reportingTB) Helper() { r.helpers++ }
 
 func (r *reportingTB) Fatal(args ...any) { r.messages = append(r.messages, fmt.Sprint(args...)) }
 

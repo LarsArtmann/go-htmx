@@ -254,20 +254,7 @@ func TestRequestOptions(t *testing.T) {
 			},
 		},
 		{
-			name: "WithBody sets the body and its content type",
-			opts: []htmxtest.RequestOption{
-				htmxtest.WithMethod(http.MethodPut),
-				htmxtest.WithBody(strings.NewReader(`{"a":1}`), "application/json"),
-			},
-			check: func(t *testing.T, r *http.Request) {
-				body, _ := io.ReadAll(r.Body)
-				if string(body) != `{"a":1}` || r.Header.Get("Content-Type") != "application/json" {
-					t.Fatalf("body %q, Content-Type %q", body, r.Header.Get("Content-Type"))
-				}
-			},
-		},
-		{
-			name: "WithBody leaves the content type out when it is empty",
+		name: "WithBody leaves the content type out when it is empty",
 			opts: []htmxtest.RequestOption{htmxtest.WithBody(strings.NewReader("x"), "")},
 			check: func(t *testing.T, r *http.Request) {
 				if got := r.Header.Get("Content-Type"); got != "" {
@@ -308,38 +295,57 @@ func TestRequestOptions(t *testing.T) {
 	}
 }
 
-func TestWithBodyLength(t *testing.T) {
+func TestWithBody(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		name string
-		body io.Reader
-		want int64
+	factories := []struct {
+		name  string
+		build func(...htmxtest.RequestOption) *http.Request
 	}{
-		{"a bytes.Buffer has its length", bytes.NewBufferString("abc"), 3},
-		{"a bytes.Reader has its length", bytes.NewReader([]byte("ab")), 2},
-		{"a strings.Reader has its length", strings.NewReader("a"), 1},
-		{"any other reader has an unknown length", io.MultiReader(strings.NewReader("a")), -1},
-		{"http.NoBody is the empty body", http.NoBody, 0},
-		{"nil is the empty body", nil, 0},
+		{"Request", htmxtest.Request},
+		{"PageRequest", htmxtest.PageRequest},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
+	bodies := []struct {
+		name   string
+		body   func() io.Reader
+		want   string
+		length int64
+	}{
+		{"a bytes.Buffer has its length", func() io.Reader { return bytes.NewBufferString("abc") }, "abc", 3},
+		{"a bytes.Reader has its length", func() io.Reader { return bytes.NewReader([]byte("ab")) }, "ab", 2},
+		{"a strings.Reader has its length", func() io.Reader { return strings.NewReader("a") }, "a", 1},
+		{
+			"any other reader has an unknown length",
+			func() io.Reader { return io.MultiReader(strings.NewReader("a")) },
+			"a",
+			-1,
+		},
+		{"http.NoBody is the empty body", func() io.Reader { return http.NoBody }, "", 0},
+		{"nil is the empty body", func() io.Reader { return nil }, "", 0},
+	}
 
-			r := htmxtest.Request(htmxtest.WithBody(tt.body, "text/plain"))
+	for _, factory := range factories {
+		for _, tt := range bodies {
+			t.Run(factory.name+" with "+tt.name, func(t *testing.T) {
+				t.Parallel()
 
-			body, err := io.ReadAll(r.Body)
-			if err != nil || r.ContentLength != tt.want {
-				t.Fatalf("body %q, content length %d, err %v; want length %d",
-					body, r.ContentLength, err, tt.want)
-			}
+				r := factory.build(htmxtest.WithBody(tt.body(), "text/plain"))
+				body, err := io.ReadAll(r.Body)
+				if string(body) != tt.want || r.ContentLength != tt.length || err != nil {
+					t.Fatalf("body %q, content length %d, err %v; want %q and %d",
+						body, r.ContentLength, err, tt.want, tt.length)
+				}
 
-			if tt.want == 0 && r.Body != http.NoBody {
-				t.Fatalf("an empty body is %T, not http.NoBody", r.Body)
-			}
-		})
+				if got := r.Header.Get("Content-Type"); got != "text/plain" {
+					t.Fatalf("Content-Type %q", got)
+				}
+
+				if tt.length == 0 && r.Body != http.NoBody {
+					t.Fatalf("an empty body is %T, not http.NoBody", r.Body)
+				}
+			})
+		}
 	}
 }
 

@@ -9,8 +9,6 @@ import (
 	"net/textproto"
 	"slices"
 	"strings"
-
-	"github.com/larsartmann/go-htmx"
 )
 
 const (
@@ -168,7 +166,7 @@ func triggerObject(headerValue string) (map[string]jsontext.Value, bool) {
 func triggerDetail(headerValue, event string) (jsontext.Value, bool) {
 	object, ok := triggerObject(headerValue)
 	if !ok {
-		return "", false
+		return nil, false
 	}
 
 	raw, ok := object[event]

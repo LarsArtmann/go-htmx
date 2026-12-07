@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/larsartmann/go-htmx"
@@ -97,12 +98,12 @@ func assertionCases() []assertionCase {
 		{
 			name:   "AssertBodyJSON passes whatever the order of the keys",
 			rec:    response(http.StatusOK, `{"b":[1,2],"a":"x"}`),
-			assert: json(map[string]any{"a": "x", "b": []int{1, 2}}),
+			assert: bodyJSON(map[string]any{"a": "x", "b": []int{1, 2}}),
 		},
 		{
 			name: "AssertBodyJSON passes a struct with tags",
 			rec:  response(http.StatusOK, `{"message":"Saved","kind":"success"}`),
-			assert: json(toastDetail{
+			assert: bodyJSON(toastDetail{
 				Kind:    "success",
 				Message: "Saved",
 			}),
@@ -110,13 +111,13 @@ func assertionCases() []assertionCase {
 		{
 			name:   "AssertBodyJSON names the body and the value",
 			rec:    response(http.StatusOK, `{"count":1}`),
-			assert: json(map[string]int{"count": 2}),
+			assert: bodyJSON(map[string]int{"count": 2}),
 			fails:  `htmxtest.AssertBodyJSON: the body is not the JSON of the value; body: {"count":1}, want: {"count":2}`,
 		},
 		{
 			name:   "AssertBodyJSON reports a value that cannot be encoded",
 			rec:    none,
-			assert: json(unencodable{}),
+			assert: bodyJSON(unencodable{}),
 			fails:  "htmxtest.AssertBodyJSON: want cannot be encoded as JSON: the fixture cannot be encoded",
 		},
 		{
@@ -264,23 +265,23 @@ func assertionCases() []assertionCase {
 		{
 			name:   "AssertPushURL passes",
 			rec:    response(http.StatusOK, "", htmx.HeaderPushURL, "/items/42"),
-			assert: named(htmxtest.AssertPushURL, htmx.HeaderPushURL, "/items/42"),
+			assert: named(htmxtest.AssertPushURL, "/items/42"),
 		},
 		{
 			name:   "AssertPushURL names got and want",
 			rec:    response(http.StatusOK, "", htmx.HeaderPushURL, "/items/43"),
-			assert: named(htmxtest.AssertPushURL, htmx.HeaderPushURL, "/items/42"),
+			assert: named(htmxtest.AssertPushURL, "/items/42"),
 			fails:  `htmxtest.AssertHeader: Hx-Push-Url: got "/items/43", want "/items/42"`,
 		},
 		{
 			name:   "AssertReplaceURL passes",
 			rec:    response(http.StatusOK, "", htmx.HeaderReplaceURL, "/items/42"),
-			assert: named(htmxtest.AssertReplaceURL, htmx.HeaderReplaceURL, "/items/42"),
+			assert: named(htmxtest.AssertReplaceURL, "/items/42"),
 		},
 		{
 			name:   "AssertReplaceURL names got and want",
 			rec:    response(http.StatusOK, "", htmx.HeaderReplaceURL, "/items/43"),
-			assert: named(htmxtest.AssertReplaceURL, htmx.HeaderReplaceURL, "/items/42"),
+			assert: named(htmxtest.AssertReplaceURL, "/items/42"),
 			fails:  `htmxtest.AssertHeader: Hx-Replace-Url: got "/items/43", want "/items/42"`,
 		},
 		{
@@ -313,12 +314,12 @@ func assertionCases() []assertionCase {
 		{
 			name:   "AssertRetarget passes",
 			rec:    response(http.StatusOK, "", htmx.HeaderRetarget, "#modal"),
-			assert: named(htmxtest.AssertRetarget, htmx.HeaderRetarget, "#modal"),
+			assert: named(htmxtest.AssertRetarget, "#modal"),
 		},
 		{
 			name:   "AssertRetarget names got and want",
 			rec:    response(http.StatusOK, "", htmx.HeaderRetarget, "#flash"),
-			assert: named(htmxtest.AssertRetarget, htmx.HeaderRetarget, "#modal"),
+			assert: named(htmxtest.AssertRetarget, "#modal"),
 			fails:  `htmxtest.AssertHeader: Hx-Retarget: got "#flash", want "#modal"`,
 		},
 		{
@@ -335,12 +336,12 @@ func assertionCases() []assertionCase {
 		{
 			name:   "AssertReselect passes",
 			rec:    response(http.StatusOK, "", htmx.HeaderReselect, "#items li"),
-			assert: named(htmxtest.AssertReselect, htmx.HeaderReselect, "#items li"),
+			assert: named(htmxtest.AssertReselect, "#items li"),
 		},
 		{
 			name:   "AssertReselect names got and want",
 			rec:    response(http.StatusOK, "", htmx.HeaderReselect, "li"),
-			assert: named(htmxtest.AssertReselect, htmx.HeaderReselect, "#items li"),
+			assert: named(htmxtest.AssertReselect, "#items li"),
 			fails:  `htmxtest.AssertHeader: Hx-Reselect: got "li", want "#items li"`,
 		},
 		{
@@ -381,8 +382,8 @@ func assertionCases() []assertionCase {
 			name: "AssertHtmxHeaders passes the exact set",
 			rec: response(http.StatusOK, "", htmx.HeaderRetarget, "#flash", htmx.HeaderReswap, "innerHTML"),
 			assert: htmxHeaders(map[string]string{
-				htmx.HeaderRetarget: "#flash",
-				"hx-reswap":         "innerHTML",
+				htmx.HeaderRetarget:                "#flash",
+				strings.ToLower(htmx.HeaderReswap): "innerHTML",
 			}),
 		},
 		{
@@ -470,7 +471,7 @@ func contains(substr string) func(testing.TB, *httptest.ResponseRecorder) {
 	return func(tb testing.TB, rec *httptest.ResponseRecorder) { htmxtest.AssertBodyContains(tb, rec, substr) }
 }
 
-func json(want any) func(testing.TB, *httptest.ResponseRecorder) {
+func bodyJSON(want any) func(testing.TB, *httptest.ResponseRecorder) {
 	return func(tb testing.TB, rec *httptest.ResponseRecorder) { htmxtest.AssertBodyJSON(tb, rec, want) }
 }
 
@@ -505,8 +506,7 @@ func location(url string) func(testing.TB, *httptest.ResponseRecorder) {
 }
 
 func named(
-	assertion func(testing.TB, *httptest.ResponseRecorder, string, string),
-	_ string,
+	assertion func(testing.TB, *httptest.ResponseRecorder, string),
 	want string,
 ) func(testing.TB, *httptest.ResponseRecorder) {
 	return func(tb testing.TB, rec *httptest.ResponseRecorder) { assertion(tb, rec, want) }

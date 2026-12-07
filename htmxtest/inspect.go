@@ -300,12 +300,13 @@ func attributeValue(tag string, index int) (string, int) {
 // opensScriptTag reports whether body starts with a script opening tag, "<"
 // followed by the tag name and a blank, ">" or "/".
 func opensScriptTag(body string) bool {
-	rest, ok := strings.CutPrefix(body, scriptOpen)
-	if !ok || rest == "" {
+	if len(body) <= len(scriptOpen) || !strings.EqualFold(body[:len(scriptOpen)], scriptOpen) {
 		return false
 	}
 
-	return isBlank(rest[0]) || rest[0] == '>' || rest[0] == '/'
+	return isBlank(body[len(scriptOpen)]) ||
+		body[len(scriptOpen)] == '>' ||
+		body[len(scriptOpen)] == '/'
 }
 
 // scanUntil returns the first index at or after start where stop holds, or

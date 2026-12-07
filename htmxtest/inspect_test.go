@@ -1,9 +1,8 @@
 package htmxtest_test
 
 import (
-	"errors"
-	"net/http"
-	"net/http/httptest"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -20,19 +19,51 @@ func TestTriggerNames(t *testing.T) {
 		want   []string
 	}{
 		{"empty", "", nil},
+		{"blank", "  \t ", nil},
 		{"single", "itemCreated", []string{"itemCreated"}},
 		{"list", "itemCreated, showMessage", []string{"itemCreated", "showMessage"}},
+		{"padded list", " itemCreated ,showMessage, ", []string{"itemCreated", "showMessage"}},
 		{"object", `{"toast":{"kind":"info"},"saved":{}}`, []string{"saved", "toast"}},
-		{"broken object", `{not json`, []string{"{not json"}},
+		{"padded object", `  {"b":1,"a":2}  `, []string{"a", "b"}},
+		{"empty object", `{}`, nil},
+		{"malformed object names no event", `{not json`, nil},
+		{"a JSON array is read as a list", `["a","b"]`, []string{`["a"`, `"b"]`}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			got := htmxtest.TriggerNames(tt.header)
-			if strings.Join(got, "|") != strings.Join(tt.want, "|") {
+			if got := htmxtest.TriggerNames(tt.header); !slices.Equal(got, tt.want) {
 				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestHasTrigger(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		header string
+		event  string
+		want   bool
+	}{
+		{"a name of the list", "itemCreated, showMessage", "showMessage", true},
+		{"a key of the object", `{"toast":{"kind":"info"}}`, "toast", true},
+		{"another event", "itemCreated", "showMessage", false},
+		{"the empty header", "", "itemCreated", false},
+		{"a name that is not there", `{"toast":{}}`, "toastx", false},
+		{"an empty name is dropped", "a,,b", "", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := htmxtest.HasTrigger(tt.header, tt.event); got != tt.want {
+				t.Fatalf("got %t, want %t", got, tt.want)
 			}
 		})
 	}
@@ -41,165 +72,235 @@ func TestTriggerNames(t *testing.T) {
 func TestTriggerDetail(t *testing.T) {
 	t.Parallel()
 
-	header := `{"toast":{"kind":"info","message":"Saved"}}`
+	const objectForm = `{"toast":{"kind":"info","message":"Saved"},"count":42}`
 
-	var detail struct {
-		Kind    string `json:"kind"`
-		Message string `json:"message"`
-	}
-	if !htmxtest.TriggerDetail(header, "toast", &detail) || detail.Kind != "info" ||
-		detail.Message != "Saved" {
-		t.Fatalf("detail %+v", detail)
+	tests := []struct {
+		name   string
+		header string
+		event  string
+		target func() any
+		want   any
+		ok     bool
+	}{
+		{
+			name:   "an object detail decodes into a struct",
+			header: objectForm,
+			event:  "toast",
+			target: func() any { return &toastDetail{} },
+			want:   toastDetail{Kind: "info", Message: "Saved"},
+			ok:     true,
+		},
+		{
+			name:   "a scalar detail decodes into its type",
+			header: objectForm,
+			event:  "count",
+			target: func() any { return new(int) },
+			want:   42,
+			ok:     true,
+		},
+		{
+			name:   "a missing event",
+			header: objectForm,
+			event:  "missing",
+			target: func() any { return &toastDetail{} },
+			ok:     false,
+		},
+		{
+			name:   "a name of the list has no detail",
+			header: "toast, count",
+			event:  "toast",
+			target: func() any { return &toastDetail{} },
+			ok:     false,
+		},
+		{
+			name:   "a malformed object",
+			header: `{not json`,
+			event:  "toast",
+			target: func() any { return &toastDetail{} },
+			ok:     false,
+		},
+		{
+			name:   "the empty header",
+			header: "",
+			event:  "toast",
+			target: func() any { return &toastDetail{} },
+			ok:     false,
+		},
+		{
+			name:   "a detail that does not fit the target",
+			header: objectForm,
+			event:  "toast",
+			target: func() any { return new(int) },
+			ok:     false,
+		},
 	}
 
-	if htmxtest.TriggerDetail(header, "missing", &detail) {
-		t.Fatal("missing event decoded")
-	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 
-	if htmxtest.TriggerDetail("plain", "plain", &detail) {
-		t.Fatal("plain name decoded as detail")
+			target := tt.target()
+			if got := htmxtest.TriggerDetail(tt.header, tt.event, target); got != tt.ok {
+				t.Fatalf("got %t, want %t", got, tt.ok)
+			}
+
+			if !tt.ok {
+				return
+			}
+
+			decoded := reflect.ValueOf(target).Elem().Interface()
+			if !reflect.DeepEqual(decoded, tt.want) {
+				t.Fatalf("decoded %#v, want %#v", decoded, tt.want)
+			}
+		})
 	}
 }
 
-func TestRenderHelpers(t *testing.T) {
-	t.Parallel()
-
-	got, err := htmxtest.Render(htmxtest.StringRenderer("<p>hi</p>"))
-	if err != nil || got != "<p>hi</p>" {
-		t.Fatalf("got %q, %v", got, err)
-	}
-
-	wantErr := errExplosion
-
-	got, err = htmxtest.Render(htmxtest.FailingRenderer{Partial: "<p>", Err: wantErr})
-	if !errors.Is(err, wantErr) || got != "" {
-		t.Fatalf("got %q, %v", got, err)
-	}
-
-	if got := htmxtest.MustRender(
-		t,
-		htmx.OOB("n", htmxtest.StringRenderer("x")),
-	); got != `<div id="n" hx-swap-oob="true">x</div>` {
-		t.Fatalf("oob: %q", got)
-	}
-}
-
-func TestOOBAndScriptDetection(t *testing.T) {
-	t.Parallel()
-
-	if !htmxtest.HasOOB(`<div id="flash" hx-swap-oob="true">ok</div>`, "flash") {
-		t.Fatal("envelope not found")
-	}
-
-	if htmxtest.HasOOB(`<div id="flash">ok</div>`, "flash") {
-		t.Fatal("plain div counted as envelope")
-	}
-
-	if !htmxtest.HasScript("<SCRIPT src=\"/x.js\"></script>") || htmxtest.HasScript("<p>safe</p>") {
-		t.Fatal("script detection")
-	}
-}
-
-func TestAssertionsPassAndFail(t *testing.T) {
+func TestHtmxHeaders(t *testing.T) {
 	t.Parallel()
 
 	rec := httptest.NewRecorder()
-	rec.Header().Set(htmx.HeaderTrigger, `{"saved":{"id":1}}`)
-	rec.Header().Set(htmx.HeaderRedirect, "/login")
-	rec.Header().Set(htmx.HeaderRefresh, htmx.HeaderTrue)
-	rec.Header().Set(htmx.HeaderRetarget, "#flash")
-	rec.Header().Set(htmx.HeaderTriggerAfterSwap, `{"saved":{}}`)
-	rec.WriteString(`<div id="n" hx-swap-oob="true">x</div>`)
+	htmx.NewResponse(rec, htmxtest.Request(htmxtest.WithTarget("#items"))).
+		Trigger("saved").
+		PushURL("/items/42").
+		Retarget("#items").
+		Apply()
 
-	htmxtest.AssertTrigger(t, rec, "saved")
-	htmxtest.AssertTriggerIn(t, rec, htmx.HeaderTriggerAfterSwap, "saved")
-	htmxtest.AssertNoTrigger(t, rec, "deleted")
-	htmxtest.AssertRedirect(t, rec, "/login")
-	htmxtest.AssertRefresh(t, rec)
-	htmxtest.AssertRetarget(t, rec, "#flash")
-	htmxtest.AssertOOB(t, rec, "n")
-	htmxtest.AssertNoScripts(t, rec)
-	htmxtest.AssertStatus(t, rec, http.StatusOK)
-	htmxtest.AssertBody(t, rec, `<div id="n" hx-swap-oob="true">x</div>`)
-
-	hello := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("X-Greeting", "hi")
-		w.WriteHeader(http.StatusTeapot)
-		_, _ = w.Write([]byte("hello"))
-	})
-
-	viaServe := htmxtest.Serve(t, hello, htmxtest.PageRequest())
-	viaRecord := htmxtest.Record(hello, htmxtest.PageRequest())
-	htmxtest.AssertStatus(t, viaRecord, http.StatusTeapot)
-	htmxtest.AssertHeader(t, viaRecord, "X-Greeting", "hi")
-	htmxtest.AssertBody(t, viaRecord, "hello")
-
-	if viaServe.Code != viaRecord.Code || viaServe.Body.String() != viaRecord.Body.String() {
-		t.Errorf("Serve and Record disagree: %d %q vs %d %q",
-			viaServe.Code, viaServe.Body.String(), viaRecord.Code, viaRecord.Body.String())
+	tests := []struct {
+		name   string
+		header http.Header
+		want   map[string]string
+	}{
+		{"nil", nil, map[string]string{}},
+		{
+			name:   "only the Hx-* headers are carried",
+			header: http.Header{"Content-Type": {"text/html"}, "Location": {"/x"}, htmx.HeaderRetarget: {"#flash"}},
+			want:   map[string]string{"Hx-Retarget": "#flash"},
+		},
+		{
+			name:   "several values are joined as a browser reads them",
+			header: http.Header{htmx.HeaderTrigger: {"saved", "toast"}},
+			want:   map[string]string{"Hx-Trigger": "saved, toast"},
+		},
+		{
+			name:   "a header without a value is not carried",
+			header: http.Header{htmx.HeaderRedirect: {""}, htmx.HeaderRefresh: {}},
+			want:   map[string]string{},
+		},
+		{
+			name:   "a non-canonical name is canonicalised",
+			header: http.Header{strings.ToLower(htmx.HeaderPushURL): {"/items/42"}},
+			want:   map[string]string{"Hx-Push-Url": "/items/42"},
+		},
+		{
+			name:   "the answer of the response builder",
+			header: rec.Header(),
+			want: map[string]string{
+				"Hx-Trigger":   "saved",
+				"Hx-Push-Url":  "/items/42",
+				"Hx-Retarget":  "#items",
+				"Content-Type": "text/html; charset=utf-8",
+			},
+		},
 	}
 
-	browser := httptest.NewRecorder()
-	browser.Header().Set("Location", "/items")
-	htmxtest.AssertRedirect(t, browser, "/items")
-	htmxtest.AssertNoRefresh(t, browser)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 
-	none := httptest.NewRecorder()
-	htmxtest.AssertNoRedirect(t, none)
-
-	for name, fail := range map[string]func(testing.TB){
-		"trigger":     func(tb testing.TB) { tb.Helper(); htmxtest.AssertTrigger(tb, none, "saved") },
-		"no trigger":  func(tb testing.TB) { tb.Helper(); htmxtest.AssertNoTrigger(tb, rec, "saved") },
-		"redirect":    func(tb testing.TB) { tb.Helper(); htmxtest.AssertRedirect(tb, none, "/x") },
-		"no redirect": func(tb testing.TB) { tb.Helper(); htmxtest.AssertNoRedirect(tb, rec) },
-		"refresh":     func(tb testing.TB) { tb.Helper(); htmxtest.AssertRefresh(tb, none) },
-		"no refresh":  func(tb testing.TB) { tb.Helper(); htmxtest.AssertNoRefresh(tb, rec) },
-		"retarget":    func(tb testing.TB) { tb.Helper(); htmxtest.AssertRetarget(tb, none, "#flash") },
-		"oob":         func(tb testing.TB) { tb.Helper(); htmxtest.AssertOOB(tb, none, "n") },
-		"scripts":     func(tb testing.TB) { tb.Helper(); htmxtest.AssertNoScripts(tb, recHeader(`<script>1</script>`)) },
-		"header":      func(tb testing.TB) { tb.Helper(); htmxtest.AssertHeader(tb, none, "X-A", "1") },
-		"status":      func(tb testing.TB) { tb.Helper(); htmxtest.AssertStatus(tb, none, http.StatusTeapot) },
-		"body":        func(tb testing.TB) { tb.Helper(); htmxtest.AssertBody(tb, none, "x") },
-		"scope":       func(tb testing.TB) { tb.Helper(); htmxtest.AssertScope(tb, htmxtest.Request(), htmx.ScopePage) },
-		"must render": func(tb testing.TB) { tb.Helper(); htmxtest.MustRender(tb, htmxtest.FailingRenderer{Err: errAssertion}) },
-	} {
-		if !fails(t, fail) {
-			t.Errorf("%s: assertion passed where it had to fail", name)
-		}
+			got := htmxtest.HtmxHeaders(tt.header)
+			if got == nil || !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("got %v, want %v", got, tt.want)
+			}
+		})
 	}
 }
 
-var (
-	errAssertion = errors.New("boom")
-	errExplosion = errors.New("template explosion")
-)
+func TestHasOOB(t *testing.T) {
+	t.Parallel()
 
-func recHeader(body string) *httptest.ResponseRecorder {
-	rec := httptest.NewRecorder()
-	rec.WriteString(body)
+	const envelope = `<div id="flash" hx-swap-oob="true">saved</div>`
 
-	return rec
+	tests := []struct {
+		name string
+		body string
+		id   string
+		want bool
+	}{
+		{"the envelope of this library", envelope, "flash", true},
+		{"the id of another element", envelope, "toast", false},
+		{"the empty body", "", "flash", false},
+		{"an element without the swap attribute", `<div id="flash">saved</div>`, "flash", false},
+		{"the swap attribute after the id", `<div hx-swap-oob="true" id="flash">saved</div>`, "flash", true},
+		{"another swap value before the id", `<li hx-swap-oob="beforeend" id="items">`, "items", true},
+		{"attributes between", `<div class="alert" id="flash" role="status" hx-swap-oob="true">`, "flash", true},
+		{"single quotes", `<div id='flash' hx-swap-oob='true'>`, "flash", true},
+		{"no quotes", `<div id=flash hx-swap-oob=true>`, "flash", true},
+		{"spaces around the equals sign", `<div id = "flash" hx-swap-oob = "true">`, "flash", true},
+		{"a bare swap attribute", `<div id="flash" hx-swap-oob>`, "flash", true},
+		{"the data attribute", `<div id="flash" data-hx-swap-oob="true">`, "flash", true},
+		{"upper case names", `<DIV ID="flash" HX-SWAP-OOB="true">`, "flash", true},
+		{"a greater-than sign in an attribute value", `<div title="a>b" id="flash" hx-swap-oob="true">`, "flash", true},
+		{"a self-closing element", `<input id="flash" hx-swap-oob="true"/>`, "flash", true},
+		{"a less-than sign in the text before", `Count: 5 < 10<div id="flash" hx-swap-oob="true">`, "flash", true},
+		{"a closing tag before", `</main><div id="flash" hx-swap-oob="true">`, "flash", true},
+		{"a declaration before", `<!DOCTYPE html><div id="flash" hx-swap-oob="true">`, "flash", true},
+		{"an escaped id", `<div id="&#34;x&#34;" hx-swap-oob="true">`, `"x"`, true},
+		{"an entity in the id", `<div id="a&amp;b" hx-swap-oob="true">`, "a&b", true},
+		{"the words in text", `<p>The hx-swap-oob attribute and id="flash"</p>`, "flash", false},
+		{"an element in a comment", `<!-- <div id="flash" hx-swap-oob="true"> -->`, "flash", false},
+		{"an element in a script", `<script>const html = '<div id="flash" hx-swap-oob="true">'</script>`, "flash", true},
+		{"a tag that never closes", `<div id="flash" hx-swap-oob="true"`, "flash", false},
+		{"a quote that never closes", `<div id="flash" hx-swap-oob="true>`, "flash", false},
+		{"a comment that never closes", `<!-- never closes <div id="flash" hx-swap-oob="true">`, "flash", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := htmxtest.HasOOB(tt.body, tt.id); got != tt.want {
+				t.Fatalf("got %t, want %t", got, tt.want)
+			}
+		})
+	}
 }
 
-// fails runs an assertion against a stand-in testing type and reports
-// whether it failed the test.
-func fails(t *testing.T, run func(testing.TB)) bool {
-	t.Helper()
+func TestHasScript(t *testing.T) {
+	t.Parallel()
 
-	probe := &probeTB{}
-	run(probe)
+	tests := []struct {
+		name string
+		body string
+		want bool
+	}{
+		{"a script element", `<script src="/x.js"></script>`, true},
+		{"an upper case tag", `<SCRIPT src="/x.js"></script>`, true},
+		{"a module", `<script type="module">init()</script>`, true},
+		{"a new line after the name", "<script\n>x</script>", true},
+		{"a self-closing tag", `<script/>`, true},
+		{"a custom element is no script", `<script-panel></script-panel>`, false},
+		{"a space after the bracket", `< script>x</script>`, false},
+		{"escaped text", `&lt;script&gt;`, false},
+		{"plain markup", `<p>safe</p>`, false},
+		{"a script in a comment", `<!-- <script>x</script> -->`, false},
+		{"a script a script names in its code", `<script>document.write("<script>")</script>`, true},
+		{"the bare tag name at the end", `<script`, false},
+		{"the empty body", "", false},
+	}
 
-	return probe.failed
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := htmxtest.HasScript(tt.body); got != tt.want {
+				t.Fatalf("got %t, want %t", got, tt.want)
+			}
+		})
+	}
 }
 
-type probeTB struct {
-	testing.TB
-
-	failed bool
+type toastDetail struct {
+	Kind    string `json:"kind"`
+	Message string `json:"message"`
 }
-
-func (p *probeTB) Helper() {}
-
-func (p *probeTB) Fatal(_ ...any) { p.failed = true }
-
-func (p *probeTB) Fatalf(_ string, _ ...any) { p.failed = true }

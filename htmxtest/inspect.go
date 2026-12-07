@@ -225,10 +225,6 @@ func afterComment(body string, start int) int {
 // isOOBTag reports whether tag, the text of an opening tag, is an
 // out-of-band envelope for the element id.
 func isOOBTag(tag, id string) bool {
-	if !strings.Contains(tag, oobAttribute) {
-		return false
-	}
-
 	value, ok := attribute(tag, idAttribute)
 	if !ok || html.UnescapeString(value) != id {
 		return false
@@ -248,8 +244,8 @@ func isOOBTag(tag, id string) bool {
 // the empty value.
 func attribute(tag, name string) (string, bool) {
 	for index := 0; index < len(tag); {
-		index = skipBlanks(tag, index)
-		if index == len(tag) || tag[index] == '/' {
+		index = skipSeparators(tag, index)
+		if index == len(tag) {
 			break
 		}
 
@@ -259,16 +255,13 @@ func attribute(tag, name string) (string, bool) {
 		}
 
 		attributeName := tag[nameStart:index]
-		if index == len(tag) || tag[index] != '=' {
-			if strings.EqualFold(attributeName, name) {
-				return "", true
-			}
-
-			continue
-		}
+		index = skipBlanks(tag, index)
 
 		var value string
-		value, index = attributeValue(tag, index+1)
+		if index < len(tag) && tag[index] == '=' {
+			value, index = attributeValue(tag, index+1)
+		}
+
 		if strings.EqualFold(attributeName, name) {
 			return value, true
 		}
@@ -323,6 +316,12 @@ func scanUntil(s string, start int, stop func(byte) bool) int {
 // skipBlanks returns the first index at or after start that is no blank.
 func skipBlanks(s string, start int) int {
 	return scanUntil(s, start, func(current byte) bool { return !isBlank(current) })
+}
+
+// skipSeparators returns the first index at or after start that is neither a
+// blank nor the slash of a self-closing tag.
+func skipSeparators(s string, start int) int {
+	return scanUntil(s, start, func(current byte) bool { return !isBlank(current) && current != '/' })
 }
 
 func isAttributeNameEnd(current byte) bool {

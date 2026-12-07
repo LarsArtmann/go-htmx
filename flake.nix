@@ -70,7 +70,7 @@
           # Root dependencies come from the module proxy (proxyVendor below),
           # so vendorHash moves only when go.mod/go.sum change or when the
           # toolchain changes the format of its vendor metadata.
-          vendorHash = "sha256-/nzJYBkb1WO7ahlyAqMv4yXpzGaqCC691mqTdqE3OZY=";
+          vendorHash = "sha256-Yd1XrR2qHtmKm4RzWLJ1rOo13skAQuNIC+w0Y/EClHI=";
           # htmxtest reaches the root module through a directory replace, and
           # `go mod vendor` copies every package directory it needs from a
           # replaced module wholesale (all files except _test.go, go.mod and

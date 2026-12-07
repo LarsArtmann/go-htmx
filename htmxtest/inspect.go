@@ -103,9 +103,10 @@ func HtmxHeaders(header http.Header) map[string]string {
 // quotes are double or single, as this library's OOB, templ and a
 // hand-written fragment write them.
 //
-// The scan is textual: an element inside a comment or a script counts too,
-// and nesting is not judged, although htmx swaps only a top-level element
-// out of band unless allowNestedOobSwaps is set.
+// The scan is textual. An element a script names in its code counts, and
+// nesting is not judged, although htmx swaps only a top-level element out of
+// band unless allowNestedOobSwaps is set. A comment does not count: nothing
+// inside one is an element.
 func HasOOB(body, id string) bool {
 	for index := 0; index < len(body); {
 		next := strings.IndexByte(body[index:], '<')
@@ -126,7 +127,8 @@ func HasOOB(body, id string) bool {
 }
 
 // HasScript reports whether the body contains a script element, whatever the
-// case of the tag. The scan is textual: a script inside a comment counts too.
+// case of the tag. The scan is textual: a script a script names in its code
+// counts, a comment does not.
 func HasScript(body string) bool {
 	for index := 0; index < len(body); {
 		next := strings.IndexByte(body[index:], '<')
@@ -136,11 +138,14 @@ func HasScript(body string) bool {
 
 		index += next
 
-		if opensScriptTag(body[index:]) {
+		switch {
+		case strings.HasPrefix(body[index:], commentOpen):
+			index = afterComment(body, index)
+		case opensScriptTag(body[index:]):
 			return true
+		default:
+			index++
 		}
-
-		index++
 	}
 
 	return false
@@ -176,22 +181,21 @@ func triggerDetail(headerValue, event string) (jsontext.Value, bool) {
 
 // nextTag scans body from the "<" at start and returns the text of the
 // opening tag between its brackets, and the index just past its ">" or at
-// the end of body. A closing tag, a comment or a declaration is not an
-// opening tag: its text is empty.
+// the end of body. Anything else the "<" starts is no opening tag: a closing
+// tag, a comment, a declaration, or a less-than sign in text. The text is
+// empty then, and the index moves past it, a whole comment included.
 func nextTag(body string, start int) (string, int) {
-	if strings.HasPrefix(body[start:], commentOpen) {
+	switch {
+	case strings.HasPrefix(body[start:], commentOpen):
 		return "", afterComment(body, start)
+	case start+1 >= len(body) || !isTagNameStart(body[start+1]):
+		return "", start + 1
 	}
 
-	isElement := start+1 < len(body) && isTagNameStart(body[start+1])
 	for index := start + 1; index < len(body); {
 		switch body[index] {
 		case '>':
-			if isElement {
-				return body[start+1 : index], index + 1
-			}
-
-			return "", index + 1
+			return body[start+1 : index], index + 1
 		case '"', '\'':
 			closing := strings.IndexByte(body[index+1:], body[index])
 			if closing < 0 {

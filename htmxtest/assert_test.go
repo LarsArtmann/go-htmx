@@ -17,7 +17,6 @@ type assertionCase struct {
 	rec  *httptest.ResponseRecorder
 	assert func(testing.TB, *httptest.ResponseRecorder)
 	fails  string
-	suffix string
 }
 
 func TestAssertions(t *testing.T) {
@@ -33,17 +32,18 @@ func TestAssertions(t *testing.T) {
 				return
 			}
 
-			run := func(tb testing.TB) { tt.assert(tb, tt.rec) }
-			if tt.suffix == "" {
-				assertFails(t, tt.fails, run)
+			// A wanted message with an ellipsis in it has text of
+			// encoding/json where the ellipsis is.
+			prefix, suffix, elided := strings.Cut(tt.fails, "…")
+			if !elided {
+				assertFails(t, tt.fails, func(tb testing.TB) { tt.assert(tb, tt.rec) })
 
 				return
 			}
 
-			// The middle of the message is the text of encoding/json.
-			got := failureMessage(t, run)
-			if !strings.HasPrefix(got, tt.fails) || !strings.HasSuffix(got, tt.suffix) {
-				t.Fatalf("failure message:\ngot  %q\nwant %q...%q", got, tt.fails, tt.suffix)
+			got := failureMessage(t, func(tb testing.TB) { tt.assert(tb, tt.rec) })
+			if !strings.HasPrefix(got, prefix) || !strings.HasSuffix(got, suffix) {
+				t.Fatalf("failure message:\ngot  %q\nwant %s…%s", got, prefix, suffix)
 			}
 		})
 	}
@@ -130,8 +130,7 @@ func assertionCases() []assertionCase {
 			name:   "AssertBodyJSON reports a value that cannot be encoded",
 			rec:    none,
 			assert: bodyJSON(unencodable{}),
-			fails:  "htmxtest.AssertBodyJSON: want cannot be encoded as JSON: ",
-			suffix: "the fixture cannot be encoded",
+			fails:  "htmxtest.AssertBodyJSON: want cannot be encoded as JSON: …the fixture cannot be encoded",
 		},
 		{
 			name:   "AssertTrigger passes a name of the list",
@@ -217,8 +216,7 @@ func assertionCases() []assertionCase {
 			name:   "AssertTriggerDetail reports a value that cannot be encoded",
 			rec:    toast,
 			assert: triggerDetail("toast", unencodable{}),
-			fails:  "htmxtest.AssertTriggerDetail: want cannot be encoded as JSON: ",
-			suffix: "the fixture cannot be encoded",
+			fails:  "htmxtest.AssertTriggerDetail: want cannot be encoded as JSON: …the fixture cannot be encoded",
 		},
 		{
 			name:   "AssertRedirect passes Hx-Redirect",

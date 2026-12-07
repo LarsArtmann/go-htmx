@@ -13,10 +13,11 @@ import (
 )
 
 type assertionCase struct {
-	name   string
-	rec    *httptest.ResponseRecorder
+	name string
+	rec  *httptest.ResponseRecorder
 	assert func(testing.TB, *httptest.ResponseRecorder)
 	fails  string
+	suffix string
 }
 
 func TestAssertions(t *testing.T) {
@@ -32,7 +33,18 @@ func TestAssertions(t *testing.T) {
 				return
 			}
 
-			assertFails(t, tt.fails, func(tb testing.TB) { tt.assert(tb, tt.rec) })
+			run := func(tb testing.TB) { tt.assert(tb, tt.rec) }
+			if tt.suffix == "" {
+				assertFails(t, tt.fails, run)
+
+				return
+			}
+
+			// The middle of the message is the text of encoding/json.
+			got := failureMessage(t, run)
+			if !strings.HasPrefix(got, tt.fails) || !strings.HasSuffix(got, tt.suffix) {
+				t.Fatalf("failure message:\ngot  %q\nwant %q...%q", got, tt.fails, tt.suffix)
+			}
 		})
 	}
 }
@@ -118,7 +130,8 @@ func assertionCases() []assertionCase {
 			name:   "AssertBodyJSON reports a value that cannot be encoded",
 			rec:    none,
 			assert: bodyJSON(unencodable{}),
-			fails:  "htmxtest.AssertBodyJSON: want cannot be encoded as JSON: the fixture cannot be encoded",
+			fails:  "htmxtest.AssertBodyJSON: want cannot be encoded as JSON: ",
+			suffix: "the fixture cannot be encoded",
 		},
 		{
 			name:   "AssertTrigger passes a name of the list",
@@ -204,7 +217,8 @@ func assertionCases() []assertionCase {
 			name:   "AssertTriggerDetail reports a value that cannot be encoded",
 			rec:    toast,
 			assert: triggerDetail("toast", unencodable{}),
-			fails:  "htmxtest.AssertTriggerDetail: want cannot be encoded as JSON: the fixture cannot be encoded",
+			fails:  "htmxtest.AssertTriggerDetail: want cannot be encoded as JSON: ",
+			suffix: "the fixture cannot be encoded",
 		},
 		{
 			name:   "AssertRedirect passes Hx-Redirect",
@@ -550,9 +564,17 @@ func flashIn(
 	}
 }
 
-// assertFails runs an assertion against a stand-in test and checks the one
-// message it reports.
 func assertFails(t *testing.T, want string, run func(testing.TB)) {
+	t.Helper()
+
+	if got := failureMessage(t, run); got != want {
+		t.Fatalf("failure message:\ngot  %q\nwant %q", got, want)
+	}
+}
+
+// failureMessage runs an assertion against a stand-in test and returns the
+// one message it reports.
+func failureMessage(t *testing.T, run func(testing.TB)) string {
 	t.Helper()
 
 	probe := &reportingTB{}
@@ -560,13 +582,9 @@ func assertFails(t *testing.T, want string, run func(testing.TB)) {
 
 	if len(probe.messages) != 1 {
 		t.Fatalf("the assertion reported %d messages %q, want exactly one", len(probe.messages), probe.messages)
-
-		return
 	}
 
-	if got := probe.messages[0]; got != want {
-		t.Fatalf("failure message:\ngot  %q\nwant %q", got, want)
-	}
+	return probe.messages[0]
 }
 
 type reportingTB struct {

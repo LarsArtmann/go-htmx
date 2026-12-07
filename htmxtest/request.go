@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -81,9 +82,7 @@ func WithQuery(values url.Values) RequestOption {
 		}
 
 		query := r.URL.Query()
-		for name, want := range values {
-			query[name] = want
-		}
+		maps.Copy(query, values)
 
 		target := *r.URL
 		target.RawQuery = query.Encode()
@@ -108,8 +107,8 @@ func WithForm(values url.Values) RequestOption {
 // A nil body is the empty body.
 func WithBody(body io.Reader, contentType string) RequestOption {
 	return func(r *http.Request) {
-		switch {
-		case body == nil, body == http.NoBody:
+		switch body {
+		case nil, http.NoBody:
 			r.Body, r.ContentLength = http.NoBody, 0
 		default:
 			r.Body, r.ContentLength = bodyReadCloser(body), bodyLength(body)

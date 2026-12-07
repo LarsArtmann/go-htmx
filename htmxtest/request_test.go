@@ -49,7 +49,12 @@ func TestRequestFactories(t *testing.T) {
 			htmxtest.AssertScope(t, r, tt.want)
 
 			if htmx.IsRequest(r) != tt.isHTMX || r.Method != http.MethodGet || r.URL.Path != "/" {
-				t.Fatalf("method %q, path %q, is an HTMX request %t", r.Method, r.URL.Path, htmx.IsRequest(r))
+				t.Fatalf(
+					"method %q, path %q, is an HTMX request %t",
+					r.Method,
+					r.URL.Path,
+					htmx.IsRequest(r),
+				)
 			}
 
 			if got := describeHeaders(r.Header); got != tt.headers {
@@ -184,7 +189,8 @@ func TestRequestOptions(t *testing.T) {
 			name: "WithPath takes an absolute URL and names the host",
 			opts: []htmxtest.RequestOption{htmxtest.WithPath("https://items.example.com/list")},
 			check: func(t *testing.T, r *http.Request) {
-				if r.URL.Path != "/list" || r.Host != "items.example.com" || r.RequestURI != "/list" {
+				if r.URL.Path != "/list" || r.Host != "items.example.com" ||
+					r.RequestURI != "/list" {
 					t.Fatalf("path %q, host %q, request URI %q", r.URL.Path, r.Host, r.RequestURI)
 				}
 			},
@@ -323,6 +329,7 @@ func TestWithBodyLength(t *testing.T) {
 			t.Parallel()
 
 			r := htmxtest.Request(htmxtest.WithBody(tt.body, "text/plain"))
+
 			body, err := io.ReadAll(r.Body)
 			if err != nil || r.ContentLength != tt.want {
 				t.Fatalf("body %q, content length %d, err %v; want length %d",
@@ -383,8 +390,14 @@ func TestWithPathPanicsOnWhatIsNoRequestTarget(t *testing.T) {
 					t.Fatalf("WithPath(%q) did not panic", tt.target)
 				}
 
-				if got := fmt.Sprint(recovered); !strings.HasPrefix(got, tt.prefix) || got == tt.prefix {
-					t.Fatalf("panic message %q does not start with the advice and name the cause", got)
+				if got := fmt.Sprint(
+					recovered,
+				); !strings.HasPrefix(got, tt.prefix) ||
+					got == tt.prefix {
+					t.Fatalf(
+						"panic message %q does not start with the advice and name the cause",
+						got,
+					)
 				}
 			}()
 

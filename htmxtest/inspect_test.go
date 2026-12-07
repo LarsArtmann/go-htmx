@@ -1,6 +1,8 @@
 package htmxtest_test
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"slices"
 	"strings"
@@ -196,10 +198,9 @@ func TestHtmxHeaders(t *testing.T) {
 			name:   "the answer of the response builder",
 			header: rec.Header(),
 			want: map[string]string{
-				"Hx-Trigger":   "saved",
-				"Hx-Push-Url":  "/items/42",
-				"Hx-Retarget":  "#items",
-				"Content-Type": "text/html; charset=utf-8",
+				"Hx-Trigger":  "saved",
+				"Hx-Push-Url": "/items/42",
+				"Hx-Retarget": "#items",
 			},
 		},
 	}

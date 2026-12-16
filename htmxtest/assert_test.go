@@ -492,7 +492,11 @@ func TestServeMarksItselfAsATestHelper(t *testing.T) {
 
 	probe := &reportingTB{}
 
-	got := htmxtest.Serve(probe, http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}), htmxtest.PageRequest())
+	got := htmxtest.Serve(
+		probe,
+		http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}),
+		htmxtest.PageRequest(),
+	)
 
 	if probe.helpers != 1 || len(probe.messages) != 0 || got == nil {
 		t.Fatalf("helpers %d, messages %q, recorder %v", probe.helpers, probe.messages, got)
